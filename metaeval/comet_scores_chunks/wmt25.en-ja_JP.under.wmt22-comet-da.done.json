@@ -1,0 +1,1 @@
+{"input": "wmt25.en-ja_JP.under.triples.jsonl.gz", "model": "Unbabel/wmt22-comet-da", "reference_free": false, "n": 18542, "seconds": 143.0, "per_sec": 129.6}

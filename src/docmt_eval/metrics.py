@@ -7,11 +7,44 @@ from typing import Dict, List, Optional, Sequence
 
 from .core import AlignedSegment
 
-__all__ = ["MetricResult", "compute_metrics", "AVAILABLE_METRICS", "DEFAULT_METRICS"]
+__all__ = [
+    "MetricResult",
+    "compute_metrics",
+    "AVAILABLE_METRICS",
+    "DEFAULT_METRICS",
+    "COMET_WEIGHTS",
+    "DEFAULT_COMET_WEIGHT",
+]
 
 AVAILABLE_METRICS = ("bleu", "chrf", "chrf++", "ter", "comet")
 DEFAULT_METRICS = ("bleu", "chrf", "ter")
 DEFAULT_COMET_MODEL = "Unbabel/wmt22-comet-da"
+#: How segment-level COMET scores are averaged into the system score:
+#: weighted by the character length of the reference ("ref", default), of the
+#: hypothesis ("hyp"), of both ("mean"), or not at all ("none", COMET's own
+#: system score). See the README, "COMET aggregation".
+COMET_WEIGHTS = ("ref", "mean", "hyp", "none")
+DEFAULT_COMET_WEIGHT = "ref"
+
+
+def _segment_weights(hyps: Sequence[str], refs: Sequence[str], weight: str) -> List[float]:
+    """Character-length weights (at least 1, so empty-side segments count)."""
+    if weight == "none":
+        return [1.0] * len(hyps)
+    if weight == "ref":
+        w = [len(r) for r in refs]
+    elif weight == "hyp":
+        w = [len(h) for h in hyps]
+    elif weight == "mean":
+        w = [(len(h) + len(r)) / 2 for h, r in zip(hyps, refs)]
+    else:
+        raise ValueError(f"Unknown COMET weighting {weight!r}; choose from {COMET_WEIGHTS}")
+    return [max(float(x), 1.0) for x in w]
+
+
+def _weighted_mean(scores: Sequence[float], weights: Sequence[float]) -> float:
+    total = sum(weights)
+    return sum(s * w for s, w in zip(scores, weights)) / total if total else 0.0
 
 
 @dataclass
@@ -71,7 +104,7 @@ def _sacrebleu(name: str, segments, hyps, refs, bleu_tokenize, lang, segment_lev
     )
 
 
-def _comet(segments, hyps, refs, model_name, batch_size, gpus, segment_level):
+def _comet(segments, hyps, refs, model_name, batch_size, gpus, segment_level, weight):
     try:
         from comet import download_model, load_from_checkpoint  # type: ignore
     except ImportError as e:
@@ -86,6 +119,8 @@ def _comet(segments, hyps, refs, model_name, batch_size, gpus, segment_level):
                 "version used by COMET still imports: pip install 'setuptools<81')"
             )
         raise ImportError(f"COMET is installed but failed to import: {e}{hint}") from e
+    if weight not in COMET_WEIGHTS:
+        raise ValueError(f"Unknown COMET weighting {weight!r}; choose from {COMET_WEIGHTS}")
     if any(s.src is None for s in segments):
         raise ValueError("COMET needs the source documents (--source / src_docs=...)")
     model = load_from_checkpoint(download_model(model_name))
@@ -97,8 +132,12 @@ def _comet(segments, hyps, refs, model_name, batch_size, gpus, segment_level):
             predict_kw["num_workers"] = 1
     except Exception:  # pragma: no cover
         pass
+    # one set of weights for all references: lengths of the pivot (first)
+    # reference, so every reference's system score weights segments alike
+    weights = _segment_weights(hyps, refs[0], weight)
     per_ref_scores = []
     per_ref_system = []
+    per_ref_unweighted = []
     for ref_stream in refs:
         data = [
             {"src": s.src or "", "mt": h, "ref": r}
@@ -107,18 +146,22 @@ def _comet(segments, hyps, refs, model_name, batch_size, gpus, segment_level):
         out = model.predict(
             data, batch_size=batch_size, gpus=gpus, progress_bar=False, **predict_kw
         )
-        per_ref_scores.append(list(out.scores))
-        per_ref_system.append(float(out.system_score))
+        seg = [float(x) for x in out.scores]
+        per_ref_scores.append(seg)
+        per_ref_unweighted.append(_weighted_mean(seg, [1.0] * len(seg)))
+        per_ref_system.append(_weighted_mean(seg, weights))
     seg_scores = None
     if segment_level:
         seg_scores = [sum(x) / len(x) for x in zip(*per_ref_scores)]
     extra = {}
     if len(refs) > 1:
         extra = {f"ref{k + 1}": v for k, v in enumerate(per_ref_system)}
+    if weight != "none":
+        extra["unweighted"] = sum(per_ref_unweighted) / len(per_ref_unweighted)
     return MetricResult(
         name="comet",
         score=sum(per_ref_system) / len(per_ref_system),
-        signature=f"model:{model_name}|nrefs:{len(refs)}|avg-over-refs",
+        signature=f"model:{model_name}|nrefs:{len(refs)}|avg-over-refs|weighting:{weight}",
         segment_scores=seg_scores,
         extra=extra,
     )
@@ -133,6 +176,7 @@ def compute_metrics(
     comet_batch_size: int = 16,
     comet_gpus: int = 0,
     segment_level: bool = False,
+    comet_weighting: str = DEFAULT_COMET_WEIGHT,
 ) -> Dict[str, MetricResult]:
     """Score aligned segments with corpus-level metrics.
 
@@ -142,6 +186,9 @@ def compute_metrics(
         from ``lang``.
     :param lang: target language code (used to choose BLEU's tokenizer).
     :param segment_level: also return per-segment scores.
+    :param comet_weighting: how COMET segment scores are averaged: ``"ref"``
+        (default; weighted by reference length in characters), ``"mean"``,
+        ``"hyp"`` or ``"none"`` (plain mean, COMET's own system score).
     """
     unknown = [m for m in metrics if m.lower() not in AVAILABLE_METRICS]
     if unknown:
@@ -153,7 +200,8 @@ def compute_metrics(
         m = m.lower()
         if m == "comet":
             results[m] = _comet(
-                segments, hyps, refs, comet_model, comet_batch_size, comet_gpus, segment_level
+                segments, hyps, refs, comet_model, comet_batch_size, comet_gpus, segment_level,
+                comet_weighting,
             )
         else:
             results[m] = _sacrebleu(m, segments, hyps, refs, bleu_tokenize, lang, segment_level)

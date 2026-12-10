@@ -11,7 +11,14 @@ from . import __version__
 from .align import AlignConfig
 from .evaluate import EvalResult, evaluate
 from .io import DOC_SEPARATORS, read_documents, read_jsonl, read_jsonl_documents
-from .metrics import AVAILABLE_METRICS, DEFAULT_COMET_MODEL, DEFAULT_METRICS
+from .merge import MERGE_TOKENIZERS
+from .metrics import (
+    AVAILABLE_METRICS,
+    COMET_WEIGHTS,
+    DEFAULT_COMET_MODEL,
+    DEFAULT_COMET_WEIGHT,
+    DEFAULT_METRICS,
+)
 from .segment import NEWLINE_MODES, SPLITTERS
 
 
@@ -69,6 +76,13 @@ def build_parser() -> argparse.ArgumentParser:
                     help="weight of the length cost in combined mode")
     al.add_argument("--max-merge", type=int, default=AlignConfig.max_merge,
                     help="allow k-1 and 1-k beads up to this k")
+    al.add_argument("--merge-tokens", type=int, default=0, metavar="N",
+                    help="merge consecutive aligned segments of a document while the longest "
+                    "side stays within N tokens (default 0: no merging; ~64 helps document-level "
+                    "COMET a little on long documents, see README)")
+    al.add_argument("--merge-tokenizer", choices=MERGE_TOKENIZERS, default="approx",
+                    help="token counting for --merge-tokens: approx (no dependencies) or xlmr "
+                    "(COMET's XLM-R tokenizer, needs transformers)")
     al.add_argument("--band", type=int, default=AlignConfig.band,
                     help="search band around the diagonal in sentences (0: full search)")
 
@@ -80,6 +94,10 @@ def build_parser() -> argparse.ArgumentParser:
     me.add_argument("--comet-model", default=DEFAULT_COMET_MODEL, help="COMET model")
     me.add_argument("--batch-size", type=int, default=16, help="COMET batch size")
     me.add_argument("--gpus", type=int, default=0, help="GPUs for COMET")
+    me.add_argument("--comet-weighting", choices=COMET_WEIGHTS, default=DEFAULT_COMET_WEIGHT,
+                    help="average COMET segment scores weighted by the character length "
+                    "of the reference (default), the mean of hypothesis and reference, "
+                    "the hypothesis, or unweighted (none)")
 
     out = p.add_argument_group("output")
     out.add_argument("--json", action="store_true", help="print results as JSON")
@@ -161,6 +179,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         comet_model=args.comet_model,
         comet_batch_size=args.batch_size,
         comet_gpus=args.gpus,
+        comet_weighting=args.comet_weighting,
+        merge_tokens=args.merge_tokens or None,
+        merge_tokenizer=args.merge_tokenizer,
         segment_level=bool(args.output_aligned and args.output_aligned.endswith(".jsonl")),
         method=args.method,
         similarity=args.similarity,

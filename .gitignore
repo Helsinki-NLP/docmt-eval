@@ -5,3 +5,9 @@ build/
 .pytest_cache/
 .venv/
 *~
+.claude/settings.local.json
+.#*
+
+# local Claude Code settings and editor lock files
+.claude/settings.local.json
+.#*

@@ -1,0 +1,153 @@
+
+== wmt24 en-de (mqm): 17 systems, 130 docs
+   gold         segments=  4352 1-1=1.00 null=    0 time=0s
+   unsplit      segments=  2210 1-1=1.00 null=    0 time=0s
+   combined@nl  segments= 14302 1-1=1.00 null=    0 time=0s
+   chunk32      segments= 10908 1-1=1.00 null=    0 time=0s
+   chunk64      segments=  6740 1-1=1.00 null=    0 time=0s
+   chunk128     segments=  3477 1-1=1.00 null=    0 time=0s
+   chunk256     segments=  2502 1-1=1.00 null=    0 time=0s
+   chunk448     segments=  2296 1-1=1.00 null=    0 time=0s
+   chunk128para segments=  4914 1-1=1.00 null=    0 time=0s
+   chunk256para segments=  4288 1-1=1.00 null=    0 time=0s
+   goldchunk256 segments=  2551 1-1=1.00 null=    0 time=0s
+   goldchunk448 segments=  2296 1-1=1.00 null=    0 time=0s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   bleu    gold               0.901       0.559       0.779       0.272       0.154       0.511
+   chrf    gold               0.915       0.485       0.743       0.337       0.185       0.521
+   chrf++  gold               0.916       0.485       0.743       0.330       0.178       0.521
+   bleu    unsplit            0.904       0.574       0.787       0.278       0.158       0.510
+   chrf    unsplit            0.916       0.471       0.735       0.369       0.202       0.521
+   chrf++  unsplit            0.917       0.471       0.735       0.360       0.194       0.522
+   bleu    combined@nl        0.891       0.544       0.772       0.275       0.159       0.509
+   chrf    combined@nl        0.912       0.500       0.750       0.361       0.199       0.522
+   chrf++  combined@nl        0.912       0.485       0.743       0.353       0.193       0.523
+   bleu    chunk32            0.897       0.559       0.779       0.272       0.157       0.509
+   chrf    chunk32            0.913       0.500       0.750       0.359       0.198       0.522
+   chrf++  chunk32            0.913       0.515       0.757       0.350       0.191       0.523
+   bleu    chunk64            0.902       0.559       0.779       0.274       0.155       0.510
+   chrf    chunk64            0.913       0.485       0.743       0.356       0.196       0.521
+   chrf++  chunk64            0.914       0.485       0.743       0.347       0.189       0.523
+   bleu    chunk128           0.902       0.574       0.787       0.278       0.158       0.510
+   chrf    chunk128           0.915       0.485       0.743       0.361       0.198       0.520
+   chrf++  chunk128           0.916       0.471       0.735       0.351       0.190       0.521
+   bleu    chunk256           0.904       0.559       0.779       0.277       0.157       0.511
+   chrf    chunk256           0.916       0.485       0.743       0.361       0.199       0.520
+   chrf++  chunk256           0.917       0.471       0.735       0.352       0.190       0.522
+   bleu    chunk448           0.904       0.574       0.787       0.278       0.158       0.510
+   chrf    chunk448           0.914       0.471       0.735       0.368       0.202       0.521
+   chrf++  chunk448           0.916       0.485       0.743       0.358       0.194       0.522
+   bleu    chunk128para       0.901       0.559       0.779       0.275       0.156       0.511
+   chrf    chunk128para       0.915       0.485       0.743       0.347       0.191       0.521
+   chrf++  chunk128para       0.916       0.485       0.743       0.339       0.184       0.522
+   bleu    chunk256para       0.901       0.559       0.779       0.272       0.154       0.511
+   chrf    chunk256para       0.915       0.485       0.743       0.337       0.185       0.521
+   chrf++  chunk256para       0.916       0.485       0.743       0.330       0.178       0.522
+   bleu    goldchunk256       0.904       0.559       0.779       0.277       0.157       0.510
+   chrf    goldchunk256       0.914       0.485       0.743       0.360       0.198       0.520
+   chrf++  goldchunk256       0.916       0.471       0.735       0.351       0.189       0.521
+   bleu    goldchunk448       0.904       0.574       0.787       0.278       0.158       0.510
+   chrf    goldchunk448       0.914       0.471       0.735       0.368       0.202       0.521
+   chrf++  goldchunk448       0.916       0.485       0.743       0.358       0.194       0.522
+
+== wmt24 en-es (mqm): 14 systems, 146 docs
+   gold         segments=  8708 1-1=1.00 null=    0 time=0s
+   unsplit      segments=  2044 1-1=1.00 null=    0 time=0s
+   combined@nl  segments= 22699 1-1=1.00 null=    0 time=0s
+   chunk32      segments= 18126 1-1=1.00 null=    0 time=0s
+   chunk64      segments= 11279 1-1=1.00 null=    0 time=0s
+   chunk128     segments=  5546 1-1=1.00 null=    0 time=0s
+   chunk256     segments=  3323 1-1=1.00 null=    0 time=0s
+   chunk448     segments=  2617 1-1=1.00 null=    0 time=0s
+   chunk128para segments=  9554 1-1=1.00 null=    0 time=0s
+   chunk256para segments=  8492 1-1=1.00 null=    0 time=0s
+   goldchunk256 segments=  3484 1-1=1.00 null=    0 time=0s
+   goldchunk448 segments=  2674 1-1=1.00 null=    0 time=0s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   bleu    gold               0.517       0.143       0.571       0.231       0.161       0.403
+   chrf    gold               0.581       0.275       0.637       0.243       0.181       0.410
+   chrf++  gold               0.573       0.253       0.626       0.241       0.180       0.410
+   bleu    unsplit            0.524       0.143       0.571       0.233       0.157       0.401
+   chrf    unsplit            0.598       0.275       0.637       0.258       0.142       0.401
+   chrf++  unsplit            0.589       0.275       0.637       0.255       0.146       0.400
+   bleu    combined@nl        0.515       0.165       0.582       0.234       0.161       0.406
+   chrf    combined@nl        0.587       0.275       0.637       0.255       0.175       0.410
+   chrf++  combined@nl        0.578       0.253       0.626       0.253       0.175       0.409
+   bleu    chunk32            0.517       0.165       0.582       0.232       0.159       0.404
+   chrf    chunk32            0.586       0.275       0.637       0.256       0.176       0.410
+   chrf++  chunk32            0.577       0.253       0.626       0.253       0.176       0.409
+   bleu    chunk64            0.521       0.165       0.582       0.233       0.162       0.405
+   chrf    chunk64            0.586       0.275       0.637       0.258       0.181       0.410
+   chrf++  chunk64            0.576       0.253       0.626       0.254       0.181       0.412
+   bleu    chunk128           0.518       0.143       0.571       0.230       0.163       0.402
+   chrf    chunk128           0.584       0.275       0.637       0.253       0.182       0.408
+   chrf++  chunk128           0.574       0.275       0.637       0.249       0.181       0.407
+   bleu    chunk256           0.522       0.143       0.571       0.231       0.161       0.402
+   chrf    chunk256           0.585       0.275       0.637       0.255       0.170       0.405
+   chrf++  chunk256           0.577       0.275       0.637       0.251       0.170       0.405
+   bleu    chunk448           0.519       0.143       0.571       0.232       0.159       0.402
+   chrf    chunk448           0.586       0.275       0.637       0.258       0.160       0.403
+   chrf++  chunk448           0.577       0.275       0.637       0.254       0.161       0.402
+   bleu    chunk128para       0.518       0.165       0.582       0.231       0.161       0.404
+   chrf    chunk128para       0.585       0.275       0.637       0.247       0.184       0.411
+   chrf++  chunk128para       0.576       0.275       0.637       0.244       0.183       0.410
+   bleu    chunk256para       0.519       0.143       0.571       0.231       0.161       0.403
+   chrf    chunk256para       0.584       0.275       0.637       0.243       0.181       0.410
+   chrf++  chunk256para       0.576       0.253       0.626       0.241       0.180       0.410
+   bleu    goldchunk256       0.518       0.143       0.571       0.231       0.161       0.401
+   chrf    goldchunk256       0.583       0.275       0.637       0.254       0.171       0.404
+   chrf++  goldchunk256       0.574       0.275       0.637       0.251       0.171       0.405
+   bleu    goldchunk448       0.519       0.143       0.571       0.232       0.160       0.402
+   chrf    goldchunk448       0.583       0.275       0.637       0.258       0.161       0.403
+   chrf++  goldchunk448       0.575       0.275       0.637       0.254       0.163       0.403
+
+== wmt24 ja-zh (mqm): 14 systems, 183 docs
+   gold         segments=  5684 1-1=1.00 null=    0 time=0s
+   unsplit      segments=  2562 1-1=1.00 null=    0 time=0s
+   combined@nl  segments= 12279 1-1=1.00 null=    0 time=0s
+   chunk32      segments= 11436 1-1=1.00 null=    0 time=0s
+   chunk64      segments=  8553 1-1=1.00 null=    0 time=0s
+   chunk128     segments=  4757 1-1=1.00 null=    0 time=0s
+   chunk256     segments=  3355 1-1=1.00 null=    0 time=0s
+   chunk448     segments=  2926 1-1=1.00 null=    0 time=0s
+   chunk128para segments=  6141 1-1=1.00 null=    0 time=0s
+   chunk256para segments=  5582 1-1=1.00 null=    0 time=0s
+   goldchunk256 segments=  3405 1-1=1.00 null=    0 time=0s
+   goldchunk448 segments=  2913 1-1=1.00 null=    0 time=0s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   bleu    gold               0.624       0.538       0.769       0.331       0.291       0.542
+   chrf    gold               0.588       0.560       0.780       0.322       0.290       0.545
+   chrf++  gold               0.594       0.560       0.780       0.324       0.293       0.547
+   bleu    unsplit            0.639       0.538       0.769       0.335       0.292       0.542
+   chrf    unsplit            0.603       0.538       0.769       0.327       0.291       0.545
+   chrf++  unsplit            0.597       0.582       0.791       0.329       0.294       0.548
+   bleu    combined@nl        0.620       0.538       0.769       0.332       0.295       0.541
+   chrf    combined@nl        0.586       0.560       0.780       0.326       0.293       0.543
+   chrf++  combined@nl        0.583       0.560       0.780       0.326       0.296       0.543
+   bleu    chunk32            0.620       0.538       0.769       0.332       0.295       0.541
+   chrf    chunk32            0.586       0.560       0.780       0.326       0.293       0.542
+   chrf++  chunk32            0.583       0.560       0.780       0.326       0.293       0.542
+   bleu    chunk64            0.620       0.538       0.769       0.332       0.293       0.540
+   chrf    chunk64            0.585       0.560       0.780       0.326       0.291       0.544
+   chrf++  chunk64            0.583       0.560       0.780       0.325       0.288       0.544
+   bleu    chunk128           0.626       0.538       0.769       0.332       0.291       0.541
+   chrf    chunk128           0.590       0.560       0.780       0.324       0.290       0.545
+   chrf++  chunk128           0.583       0.560       0.780       0.323       0.288       0.545
+   bleu    chunk256           0.632       0.538       0.769       0.333       0.292       0.541
+   chrf    chunk256           0.596       0.560       0.780       0.325       0.291       0.545
+   chrf++  chunk256           0.589       0.560       0.780       0.326       0.289       0.545
+   bleu    chunk448           0.635       0.538       0.769       0.334       0.292       0.542
+   chrf    chunk448           0.599       0.538       0.769       0.326       0.291       0.545
+   chrf++  chunk448           0.591       0.560       0.780       0.327       0.290       0.547
+   bleu    chunk128para       0.623       0.538       0.769       0.331       0.291       0.542
+   chrf    chunk128para       0.587       0.560       0.780       0.323       0.290       0.545
+   chrf++  chunk128para       0.588       0.560       0.780       0.325       0.292       0.545
+   bleu    chunk256para       0.624       0.538       0.769       0.331       0.291       0.541
+   chrf    chunk256para       0.588       0.560       0.780       0.323       0.290       0.545
+   chrf++  chunk256para       0.589       0.560       0.780       0.325       0.293       0.545
+   bleu    goldchunk256       0.631       0.538       0.769       0.333       0.293       0.542
+   chrf    goldchunk256       0.595       0.560       0.780       0.325       0.291       0.545
+   chrf++  goldchunk256       0.589       0.560       0.780       0.327       0.294       0.549
+   bleu    goldchunk448       0.634       0.538       0.769       0.334       0.292       0.542
+   chrf    goldchunk448       0.598       0.538       0.769       0.326       0.291       0.545
+   chrf++  goldchunk448       0.592       0.560       0.780       0.329       0.294       0.548

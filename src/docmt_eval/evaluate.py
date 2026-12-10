@@ -8,7 +8,14 @@ from typing import Dict, List, Optional, Sequence, Union
 
 from .align import AlignConfig
 from .core import AlignedSegment, Aligner, Document, Splitter
-from .metrics import DEFAULT_COMET_MODEL, DEFAULT_METRICS, MetricResult, compute_metrics
+from .merge import make_token_counter, merge_segments
+from .metrics import (
+    DEFAULT_COMET_MODEL,
+    DEFAULT_COMET_WEIGHT,
+    DEFAULT_METRICS,
+    MetricResult,
+    compute_metrics,
+)
 
 __all__ = ["EvalResult", "evaluate", "evaluate_document"]
 
@@ -75,7 +82,10 @@ def evaluate(
     comet_model: str = DEFAULT_COMET_MODEL,
     comet_batch_size: int = 16,
     comet_gpus: int = 0,
+    comet_weighting: str = DEFAULT_COMET_WEIGHT,
     segment_level: bool = False,
+    merge_tokens: Optional[int] = None,
+    merge_tokenizer: str = "approx",
     **align_kwargs,
 ) -> EvalResult:
     """Align system output to the reference(s) and score it.
@@ -88,6 +98,13 @@ def evaluate(
     :param newlines: ``"split"`` (default): line breaks inside a document are
         sentence boundaries; ``"join"``: they are treated as spaces.
     :param metrics: metric names, see :data:`docmt_eval.metrics.AVAILABLE_METRICS`.
+    :param comet_weighting: averaging of COMET segment scores: ``"ref"`` (default,
+        weighted by reference length), ``"mean"``, ``"hyp"`` or ``"none"``.
+    :param merge_tokens: if set, merge consecutive aligned segments of a
+        document while the longest side stays within this many tokens (see
+        :func:`docmt_eval.merge.merge_segments`); default: no merging.
+    :param merge_tokenizer: token counting for ``merge_tokens``: ``"approx"``
+        (default, no dependencies) or ``"xlmr"`` (COMET's tokenizer).
     :param align_kwargs: overrides for :class:`~docmt_eval.align.AlignConfig`,
         e.g. ``method="length"``.
 
@@ -104,6 +121,8 @@ def evaluate(
         cfg = AlignConfig(**{**cfg.__dict__, **align_kwargs})
     aligner = Aligner(cfg, splitter, ref_splitter, src_splitter, lang, src_lang, newlines)
     segments = aligner.align_corpus(hyp_docs, ref_docs, src_docs)
+    if merge_tokens:
+        segments = merge_segments(segments, merge_tokens, make_token_counter(merge_tokenizer))
     scores = compute_metrics(
         segments,
         metrics,
@@ -112,6 +131,7 @@ def evaluate(
         comet_model=comet_model,
         comet_batch_size=comet_batch_size,
         comet_gpus=comet_gpus,
+        comet_weighting=comet_weighting,
         segment_level=segment_level,
     )
     return EvalResult(scores, segments, _stats(segments, len(hyp_docs)))

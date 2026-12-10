@@ -1,0 +1,45 @@
+
+== wmt24 en-de (mqm): 17 systems, 130 docs
+   gold         segments=  4352 1-1=1.00 null=    0 time=0s
+   unsplit      segments=  2210 1-1=1.00 null=    0 time=0s
+   length       segments= 13769 1-1=1.00 null=    0 time=0s
+   lexical      segments= 13550 1-1=1.00 null=    0 time=0s
+   combined     segments= 13456 1-1=1.00 null=    0 time=0s
+   combined@nl  segments= 14302 1-1=1.00 null=    0 time=0s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   comet22 gold               0.991       0.750       0.875       0.525       0.266       0.573
+   comet22 unsplit            0.992       0.765       0.882       0.494       0.237       0.573
+   comet22 length             0.992       0.706       0.853       0.314       0.168       0.549
+   comet22 lexical            0.993       0.706       0.853       0.333       0.172       0.554
+   comet22 combined           0.992       0.735       0.868       0.338       0.172       0.556
+   comet22 combined@nl        0.996       0.824       0.912       0.447       0.206       0.556
+
+== wmt24 en-es (mqm): 14 systems, 146 docs
+   gold         segments=  8708 1-1=1.00 null=    0 time=0s
+   unsplit      segments=  2044 1-1=1.00 null=    0 time=0s
+   length       segments= 21733 1-1=1.00 null=    0 time=0s
+   lexical      segments= 21353 1-1=1.00 null=    0 time=0s
+   combined     segments= 21424 1-1=1.00 null=    0 time=0s
+   combined@nl  segments= 22699 1-1=1.00 null=    0 time=0s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   comet22 gold               0.972       0.560       0.780       0.451       0.237       0.520
+   comet22 unsplit            0.955       0.626       0.813       0.410       0.210       0.525
+   comet22 length             0.933       0.319       0.659       0.268       0.247       0.502
+   comet22 lexical            0.958       0.385       0.692       0.284       0.249       0.500
+   comet22 combined           0.961       0.407       0.703       0.291       0.253       0.502
+   comet22 combined@nl        0.971       0.560       0.780       0.356       0.256       0.500
+
+== wmt24 ja-zh (mqm): 14 systems, 183 docs
+   gold         segments=  5684 1-1=1.00 null=    0 time=0s
+   unsplit      segments=  2562 1-1=1.00 null=    0 time=0s
+   length       segments= 12338 1-1=1.00 null=  702 time=0s
+   lexical      segments= 11519 1-1=1.00 null=  545 time=0s
+   combined     segments= 11498 1-1=1.00 null=  601 time=0s
+   combined@nl  segments= 12279 1-1=1.00 null=  601 time=0s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   comet22 gold               0.914       0.648       0.824       0.479       0.345       0.587
+   comet22 unsplit            0.948       0.758       0.879       0.476       0.334       0.587
+   comet22 length             0.841       0.560       0.780       0.379       0.308       0.552
+   comet22 lexical            0.877       0.604       0.802       0.401       0.320       0.558
+   comet22 combined           0.869       0.626       0.813       0.390       0.323       0.560
+   comet22 combined@nl        0.868       0.626       0.813       0.392       0.325       0.562

@@ -1,0 +1,54 @@
+
+== wmt24 en-de perturb=over rate=0.1 dropped=2329 sentences; 17 systems, 130 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22 gold           0.928    2.55      0.991 / 0.985          0.750 / 0.721          0.525 / 0.488          0.573 / 0.550    
+   comet22 unsplit        0.916    2.30      0.992 / 0.989          0.765 / 0.706          0.494 / 0.466          0.573 / 0.557    
+   comet22 length         0.879    6.42      0.992 / 0.988          0.706 / 0.662          0.314 / 0.246          0.549 / 0.502    
+   comet22 lexical        0.869    3.54      0.993 / 0.988          0.706 / 0.574          0.333 / 0.301          0.554 / 0.526    
+   comet22 combined       0.887    3.68      0.992 / 0.989          0.735 / 0.632          0.338 / 0.310          0.556 / 0.529    
+   comet22 combined@nl    0.905    3.79      0.996 / 0.992          0.824 / 0.706          0.447 / 0.385          0.556 / 0.529    
+
+== wmt24 en-de perturb=under rate=0.1 dropped=2258 sentences; 17 systems, 130 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22 gold           0.901    3.94      0.991 / 0.986          0.750 / 0.706          0.525 / 0.448          0.573 / 0.539    
+   comet22 unsplit        0.883    3.65      0.992 / 0.991          0.765 / 0.706          0.494 / 0.429          0.573 / 0.543    
+   comet22 length         0.904    7.96      0.992 / 0.969          0.706 / 0.603          0.314 / 0.210          0.549 / 0.499    
+   comet22 lexical        0.881    4.27      0.993 / 0.986          0.706 / 0.647          0.333 / 0.274          0.554 / 0.521    
+   comet22 combined       0.904    5.09      0.992 / 0.983          0.735 / 0.691          0.338 / 0.254          0.556 / 0.524    
+   comet22 combined@nl    0.910    5.04      0.996 / 0.990          0.824 / 0.779          0.447 / 0.322          0.556 / 0.525    
+
+== wmt24 en-es perturb=over rate=0.1 dropped=3010 sentences; 14 systems, 146 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22 gold           0.895    2.65      0.972 / 0.962          0.560 / 0.604          0.451 / 0.421          0.520 / 0.493    
+   comet22 unsplit        0.856    2.16      0.955 / 0.948          0.626 / 0.648          0.410 / 0.390          0.525 / 0.490    
+   comet22 length         0.915    6.97      0.933 / 0.928          0.319 / 0.429          0.268 / 0.197          0.502 / 0.414    
+   comet22 lexical        0.898    3.69      0.958 / 0.963          0.385 / 0.451          0.284 / 0.256          0.500 / 0.453    
+   comet22 combined       0.913    3.67      0.961 / 0.966          0.407 / 0.495          0.291 / 0.261          0.502 / 0.456    
+   comet22 combined@nl    0.921    3.67      0.971 / 0.975          0.560 / 0.604          0.356 / 0.305          0.500 / 0.451    
+
+== wmt24 en-es perturb=under rate=0.1 dropped=2986 sentences; 14 systems, 146 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22 gold           0.939    4.37      0.972 / 0.961          0.560 / 0.560          0.451 / 0.388          0.520 / 0.463    
+   comet22 unsplit        0.903    3.80      0.955 / 0.947          0.626 / 0.604          0.410 / 0.362          0.525 / 0.463    
+   comet22 length         0.934    8.49      0.933 / 0.915          0.319 / 0.473          0.268 / 0.201          0.502 / 0.398    
+   comet22 lexical        0.916    4.29      0.958 / 0.954          0.385 / 0.495          0.284 / 0.246          0.500 / 0.435    
+   comet22 combined       0.924    4.94      0.961 / 0.959          0.407 / 0.516          0.291 / 0.233          0.502 / 0.428    
+   comet22 combined@nl    0.928    4.85      0.971 / 0.973          0.560 / 0.516          0.356 / 0.270          0.500 / 0.425    
+
+== wmt24 ja-zh perturb=over rate=0.1 dropped=2744 sentences; 14 systems, 183 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22 gold           0.821    3.07      0.914 / 0.888          0.648 / 0.538          0.479 / 0.423          0.587 / 0.554    
+   comet22 unsplit        0.792    2.61      0.948 / 0.936          0.758 / 0.736          0.476 / 0.429          0.587 / 0.558    
+   comet22 length         0.781    4.25      0.841 / 0.833          0.560 / 0.560          0.379 / 0.360          0.552 / 0.529    
+   comet22 lexical        0.774    2.84      0.877 / 0.872          0.604 / 0.582          0.401 / 0.400          0.558 / 0.538    
+   comet22 combined       0.767    2.70      0.869 / 0.871          0.626 / 0.560          0.390 / 0.396          0.560 / 0.542    
+   comet22 combined@nl    0.770    2.70      0.868 / 0.873          0.626 / 0.560          0.392 / 0.398          0.562 / 0.544    
+
+== wmt24 ja-zh perturb=under rate=0.1 dropped=2612 sentences; 14 systems, 183 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22 gold           0.879    4.56      0.914 / 0.920          0.648 / 0.670          0.479 / 0.382          0.587 / 0.545    
+   comet22 unsplit        0.855    3.94      0.948 / 0.963          0.758 / 0.824          0.476 / 0.391          0.587 / 0.553    
+   comet22 length         0.854    5.90      0.841 / 0.848          0.560 / 0.560          0.379 / 0.314          0.552 / 0.521    
+   comet22 lexical        0.848    4.37      0.877 / 0.877          0.604 / 0.648          0.401 / 0.344          0.558 / 0.534    
+   comet22 combined       0.854    4.60      0.869 / 0.862          0.626 / 0.648          0.390 / 0.335          0.560 / 0.531    
+   comet22 combined@nl    0.858    4.57      0.868 / 0.865          0.626 / 0.648          0.392 / 0.338          0.562 / 0.534    

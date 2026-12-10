@@ -1,0 +1,216 @@
+
+== wmt25 cs-de_DE (esa-merged): 20 systems, 128 docs
+   gold         segments=  4620 1-1=1.00 null=    0 time=17s
+   unsplit      segments=  2560 1-1=1.00 null=    0 time=16s
+   length       segments= 46150 1-1=0.89 null=  212 time=32s
+   lexical      segments= 45828 1-1=0.89 null=  187 time=98s
+   combined     segments= 45438 1-1=0.87 null=  192 time=105s
+   combined@nl  segments= 45910 1-1=0.88 null=  182 time=105s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   bleu    gold               0.859       0.653       0.826       0.228       0.136       0.594
+   chrf    gold               0.898       0.726       0.863       0.225       0.129       0.613
+   chrf++  gold               0.890       0.695       0.847       0.224       0.129       0.615
+   bleu    unsplit            0.860       0.663       0.832       0.233       0.141       0.593
+   chrf    unsplit            0.897       0.737       0.868       0.246       0.145       0.609
+   chrf++  unsplit            0.890       0.695       0.847       0.244       0.144       0.612
+   bleu    length             0.850       0.621       0.811       0.227       0.145       0.590
+   chrf    length             0.884       0.674       0.837       0.247       0.147       0.610
+   chrf++  length             0.879       0.674       0.837       0.243       0.146       0.609
+   bleu    lexical            0.862       0.653       0.826       0.224       0.141       0.592
+   chrf    lexical            0.902       0.705       0.853       0.236       0.142       0.611
+   chrf++  lexical            0.897       0.705       0.853       0.233       0.140       0.611
+   bleu    combined           0.863       0.632       0.816       0.224       0.140       0.589
+   chrf    combined           0.904       0.705       0.853       0.238       0.142       0.615
+   chrf++  combined           0.898       0.695       0.847       0.235       0.140       0.613
+   bleu    combined@nl        0.864       0.632       0.816       0.224       0.141       0.590
+   chrf    combined@nl        0.906       0.716       0.858       0.239       0.142       0.614
+   chrf++  combined@nl        0.900       0.695       0.847       0.235       0.140       0.613
+
+== wmt25 cs-uk_UA (esa-merged): 18 systems, 131 docs
+   gold         segments=  4050 1-1=1.00 null=    0 time=13s
+   unsplit      segments=  2358 1-1=1.00 null=    0 time=12s
+   length       segments= 33013 1-1=0.94 null=    1 time=22s
+   lexical      segments= 32457 1-1=0.93 null=    0 time=59s
+   combined     segments= 32341 1-1=0.92 null=    1 time=64s
+   combined@nl  segments= 32805 1-1=0.93 null=    1 time=64s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   bleu    gold               0.377       0.307       0.654       0.173       0.116       0.538
+   chrf    gold               0.463       0.359       0.680       0.209       0.151       0.558
+   chrf++  gold               0.446       0.346       0.673       0.210       0.148       0.556
+   bleu    unsplit            0.377       0.307       0.654       0.176       0.118       0.538
+   chrf    unsplit            0.467       0.373       0.686       0.232       0.163       0.558
+   chrf++  unsplit            0.450       0.346       0.673       0.232       0.160       0.556
+   bleu    length             0.332       0.255       0.627       0.133       0.099       0.533
+   chrf    length             0.435       0.346       0.673       0.220       0.155       0.558
+   chrf++  length             0.418       0.333       0.667       0.215       0.150       0.556
+   bleu    lexical            0.340       0.268       0.634       0.138       0.100       0.533
+   chrf    lexical            0.447       0.346       0.673       0.222       0.155       0.559
+   chrf++  lexical            0.429       0.346       0.673       0.217       0.150       0.557
+   bleu    combined           0.341       0.268       0.634       0.140       0.101       0.533
+   chrf    combined           0.451       0.359       0.680       0.223       0.154       0.558
+   chrf++  combined           0.433       0.359       0.680       0.218       0.149       0.556
+   bleu    combined@nl        0.340       0.268       0.634       0.140       0.101       0.533
+   chrf    combined@nl        0.452       0.359       0.680       0.223       0.154       0.558
+   chrf++  combined@nl        0.434       0.359       0.680       0.218       0.149       0.556
+
+== wmt25 en-cs_CZ (esa-merged): 19 systems, 60 docs
+   gold         segments=  4028 1-1=1.00 null=    0 time=14s
+   unsplit      segments=  1140 1-1=1.00 null=    0 time=14s
+   length       segments= 34401 1-1=0.87 null=   29 time=32s
+   lexical      segments= 33696 1-1=0.86 null=   16 time=109s
+   combined     segments= 33475 1-1=0.84 null=   20 time=116s
+   combined@nl  segments= 34130 1-1=0.86 null=    8 time=116s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   bleu    gold               0.662       0.532       0.766       0.339       0.227       0.619
+   chrf    gold               0.720       0.579       0.789       0.354       0.236       0.620
+   chrf++  gold               0.716       0.579       0.789       0.349       0.232       0.622
+   bleu    unsplit            0.664       0.544       0.772       0.342       0.229       0.617
+   chrf    unsplit            0.721       0.614       0.807       0.373       0.240       0.617
+   chrf++  unsplit            0.721       0.602       0.801       0.370       0.238       0.618
+   bleu    length             0.660       0.532       0.766       0.364       0.249       0.620
+   chrf    length             0.711       0.579       0.789       0.406       0.257       0.618
+   chrf++  length             0.709       0.567       0.784       0.402       0.255       0.618
+   bleu    lexical            0.663       0.520       0.760       0.360       0.248       0.620
+   chrf    lexical            0.722       0.602       0.801       0.394       0.255       0.620
+   chrf++  lexical            0.720       0.591       0.795       0.390       0.252       0.620
+   bleu    combined           0.659       0.532       0.766       0.357       0.245       0.619
+   chrf    combined           0.716       0.579       0.789       0.385       0.252       0.620
+   chrf++  combined           0.714       0.579       0.789       0.382       0.249       0.620
+   bleu    combined@nl        0.657       0.532       0.766       0.356       0.244       0.618
+   chrf    combined@nl        0.713       0.556       0.778       0.385       0.251       0.618
+   chrf++  combined@nl        0.712       0.567       0.784       0.382       0.248       0.619
+
+== wmt25 en-ja_JP (esa-merged): 18 systems, 51 docs
+   gold         segments=  3402 1-1=1.00 null=    0 time=8s
+   unsplit      segments=   918 1-1=1.00 null=    0 time=8s
+   length       segments= 26476 1-1=0.83 null=    1 time=20s
+   lexical      segments= 24435 1-1=0.74 null=    0 time=62s
+   combined     segments= 24001 1-1=0.71 null=    0 time=68s
+   combined@nl  segments= 24379 1-1=0.72 null=    0 time=68s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   bleu    gold               0.847       0.647       0.824       0.232       0.128       0.588
+   chrf    gold               0.881       0.699       0.850       0.219       0.126       0.587
+   chrf++  gold               0.884       0.686       0.843       0.210       0.128       0.583
+   bleu    unsplit            0.823       0.647       0.824       0.196       0.095       0.588
+   chrf    unsplit            0.870       0.712       0.856       0.181       0.090       0.585
+   chrf++  unsplit            0.867       0.725       0.863       0.191       0.106       0.579
+   bleu    length             0.852       0.647       0.824       0.232       0.127       0.583
+   chrf    length             0.886       0.686       0.843       0.223       0.124       0.576
+   chrf++  length             0.882       0.699       0.850       0.222       0.127       0.577
+   bleu    lexical            0.858       0.673       0.837       0.227       0.126       0.585
+   chrf    lexical            0.886       0.660       0.830       0.214       0.122       0.580
+   chrf++  lexical            0.887       0.739       0.869       0.214       0.126       0.582
+   bleu    combined           0.855       0.673       0.837       0.224       0.123       0.584
+   chrf    combined           0.884       0.660       0.830       0.211       0.119       0.579
+   chrf++  combined           0.884       0.725       0.863       0.211       0.122       0.579
+   bleu    combined@nl        0.855       0.673       0.837       0.223       0.123       0.585
+   chrf    combined@nl        0.885       0.660       0.830       0.210       0.119       0.579
+   chrf++  combined@nl        0.885       0.739       0.869       0.211       0.121       0.579
+
+== wmt25 en-ko_KR (mqm): 19 systems, 52 docs
+   gold         segments=  1045 1-1=1.00 null=    0 time=3s
+   unsplit      segments=   988 1-1=1.00 null=    0 time=2s
+   length       segments=  9863 1-1=0.80 null=   19 time=4s
+   lexical      segments=  8943 1-1=0.69 null=   12 time=9s
+   combined     segments=  8730 1-1=0.65 null=   12 time=9s
+   combined@nl  segments=  8785 1-1=0.65 null=   12 time=9s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   bleu    gold               0.737       0.614       0.807       0.135       0.093       0.621
+   chrf    gold               0.780       0.626       0.813       0.109       0.080       0.622
+   chrf++  gold               0.784       0.649       0.825       0.088       0.064       0.622
+   bleu    unsplit            0.739       0.614       0.807       0.130       0.084       0.621
+   chrf    unsplit            0.783       0.637       0.819       0.104       0.070       0.622
+   chrf++  unsplit            0.787       0.649       0.825       0.083       0.055       0.622
+   bleu    length             0.727       0.614       0.807       0.161       0.116       0.620
+   chrf    length             0.766       0.591       0.795       0.145       0.110       0.621
+   chrf++  length             0.774       0.602       0.801       0.134       0.102       0.620
+   bleu    lexical            0.735       0.591       0.795       0.133       0.094       0.621
+   chrf    lexical            0.774       0.626       0.813       0.114       0.084       0.622
+   chrf++  lexical            0.779       0.626       0.813       0.099       0.071       0.621
+   bleu    combined           0.740       0.602       0.801       0.124       0.088       0.621
+   chrf    combined           0.780       0.614       0.807       0.105       0.079       0.622
+   chrf++  combined           0.786       0.649       0.825       0.091       0.067       0.621
+   bleu    combined@nl        0.740       0.602       0.801       0.125       0.089       0.621
+   chrf    combined@nl        0.780       0.614       0.807       0.106       0.080       0.622
+   chrf++  combined@nl        0.786       0.661       0.830       0.091       0.068       0.621
+
+== wmt25 en-ru_RU (esa-merged): 18 systems, 52 docs
+   gold         segments=  3600 1-1=1.00 null=    0 time=12s
+   unsplit      segments=   936 1-1=1.00 null=    0 time=11s
+   length       segments= 26472 1-1=0.87 null=   83 time=25s
+   lexical      segments= 25643 1-1=0.85 null=   38 time=90s
+   combined     segments= 25425 1-1=0.83 null=   46 time=97s
+   combined@nl  segments= 25705 1-1=0.84 null=   19 time=96s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   bleu    gold               0.198       0.059       0.529       0.050       0.036       0.506
+   chrf    gold               0.184       0.033       0.516       0.083       0.054       0.508
+   chrf++  gold               0.192       0.007       0.503       0.067       0.041       0.510
+   bleu    unsplit            0.182       0.033       0.516       0.064       0.045       0.504
+   chrf    unsplit            0.002      -0.046       0.477       0.178       0.117       0.504
+   chrf++  unsplit            0.036      -0.046       0.477       0.161       0.105       0.507
+   bleu    length             0.187       0.046       0.523       0.080       0.053       0.507
+   chrf    length             0.228       0.020       0.510       0.122       0.076       0.505
+   chrf++  length             0.223       0.033       0.516       0.112       0.065       0.505
+   bleu    lexical            0.210       0.085       0.542       0.097       0.064       0.510
+   chrf    lexical            0.250       0.020       0.510       0.156       0.093       0.509
+   chrf++  lexical            0.246       0.033       0.516       0.147       0.085       0.508
+   bleu    combined           0.207       0.085       0.542       0.085       0.060       0.507
+   chrf    combined           0.253       0.020       0.510       0.142       0.086       0.511
+   chrf++  combined           0.248       0.033       0.516       0.133       0.077       0.507
+   bleu    combined@nl        0.207       0.085       0.542       0.087       0.061       0.507
+   chrf    combined@nl        0.252       0.046       0.523       0.144       0.087       0.510
+   chrf++  combined@nl        0.248       0.072       0.536       0.135       0.078       0.507
+
+== wmt25 en-uk_UA (esa-merged): 18 systems, 52 docs
+   gold         segments=  3582 1-1=1.00 null=    0 time=11s
+   unsplit      segments=   936 1-1=1.00 null=    0 time=11s
+   length       segments= 25405 1-1=0.91 null=   14 time=23s
+   lexical      segments= 24800 1-1=0.89 null=    4 time=83s
+   combined     segments= 24659 1-1=0.88 null=    7 time=90s
+   combined@nl  segments= 24969 1-1=0.89 null=    7 time=89s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   bleu    gold               0.534       0.333       0.667       0.283       0.173       0.572
+   chrf    gold               0.663       0.464       0.732       0.324       0.184       0.589
+   chrf++  gold               0.646       0.412       0.706       0.312       0.180       0.587
+   bleu    unsplit            0.523       0.333       0.667       0.285       0.178       0.573
+   chrf    unsplit            0.654       0.464       0.732       0.377       0.226       0.589
+   chrf++  unsplit            0.638       0.438       0.719       0.365       0.218       0.585
+   bleu    length             0.506       0.320       0.660       0.291       0.182       0.569
+   chrf    length             0.615       0.386       0.693       0.341       0.197       0.580
+   chrf++  length             0.601       0.359       0.680       0.335       0.194       0.580
+   bleu    lexical            0.528       0.346       0.673       0.289       0.184       0.569
+   chrf    lexical            0.642       0.438       0.719       0.340       0.200       0.579
+   chrf++  lexical            0.628       0.386       0.693       0.334       0.197       0.578
+   bleu    combined           0.529       0.333       0.667       0.288       0.183       0.569
+   chrf    combined           0.648       0.451       0.725       0.342       0.201       0.583
+   chrf++  combined           0.634       0.386       0.693       0.335       0.198       0.581
+   bleu    combined@nl        0.529       0.346       0.673       0.287       0.182       0.569
+   chrf    combined@nl        0.649       0.451       0.725       0.341       0.200       0.583
+   chrf++  combined@nl        0.635       0.399       0.699       0.335       0.198       0.582
+
+== wmt25 ja-zh_CN (mqm): 18 systems, 57 docs
+   gold         segments=  2070 1-1=1.00 null=    0 time=3s
+   unsplit      segments=  1026 1-1=1.00 null=    0 time=2s
+   length       segments=  9032 1-1=0.74 null=   11 time=4s
+   lexical      segments=  8251 1-1=0.64 null=    8 time=8s
+   combined     segments=  8059 1-1=0.60 null=    8 time=9s
+   combined@nl  segments=  8408 1-1=0.64 null=    6 time=9s
+   metric  cond         sys_pearson sys_kendall     sys_acc doc_pearson doc_kendall  doc_acc_eq
+   bleu    gold               0.865       0.582       0.791       0.353       0.242       0.598
+   chrf    gold               0.891       0.608       0.804       0.367       0.262       0.599
+   chrf++  gold               0.812       0.556       0.778       0.354       0.263       0.597
+   bleu    unsplit            0.867       0.582       0.791       0.356       0.244       0.599
+   chrf    unsplit            0.894       0.608       0.804       0.372       0.264       0.601
+   chrf++  unsplit            0.821       0.595       0.797       0.359       0.266       0.598
+   bleu    length             0.838       0.582       0.791       0.342       0.237       0.589
+   chrf    length             0.851       0.634       0.817       0.354       0.249       0.587
+   chrf++  length             0.792       0.569       0.784       0.346       0.246       0.585
+   bleu    lexical            0.856       0.582       0.791       0.353       0.242       0.594
+   chrf    lexical            0.877       0.634       0.817       0.376       0.264       0.600
+   chrf++  lexical            0.825       0.621       0.810       0.369       0.262       0.597
+   bleu    combined           0.858       0.582       0.791       0.352       0.240       0.597
+   chrf    combined           0.879       0.621       0.810       0.374       0.263       0.602
+   chrf++  combined           0.827       0.621       0.810       0.365       0.259       0.600
+   bleu    combined@nl        0.853       0.582       0.791       0.353       0.241       0.600
+   chrf    combined@nl        0.876       0.621       0.810       0.375       0.263       0.604
+   chrf++  combined@nl        0.810       0.608       0.804       0.369       0.264       0.602

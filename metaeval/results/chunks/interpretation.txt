@@ -1,0 +1,17 @@
+Segment-length experiment (COMET-22, Unbabel/wmt22-comet-da), 2026-12-10
+Scores: 22 files, 372,269 new triples, 2503 s GPU (GH200); base scores from the first run.
+Tables: summary.txt (per pair, means and mean ranks per testset), wmt2?.{comet22,comet22w-ref}.{correlate,robustness}.txt
+
+Reference-length weighted, means over the 8 WMT25 pairs:
+              gold unspl  c@nl   32    64   128   256   448  128p  256p  g256  g448
+ sys Pearson  .509  .523  .607  .611  .584  .551  .514  .505  .531  .479  .505  .499
+ doc Pearson  .309  .326  .324  .335  .335  .333  .325  .325  .319  .303  .313  .324
+ omission     .908  .867  .924  .922  .917  .918  .903  .894  .917  .870  .904  .895
+
+- System level: shorter is better, falling steadily from 32 to 448 tokens; at 256-448 tokens it is back to the gold/unsplit level.
+- Document level: a flat optimum at 32-128 tokens (+.01 over unsplit, +.026 over gold).
+  The pairs differ: cs-uk chunk64 .464 vs .407/.405, cs-de .347 vs .313/.321, but unsplit stays best for en-cs, en-ru and en-uk.
+- Sweet spot: about 64 tokens (2-3 sentences). It has the best mean rank at document level (4.9) and nearly the best at system level (3.8). It beats both gold and unsplit at system level in 7 of 8 WMT25 pairs and at document level in 4 of 8.
+- WMT24 (short documents, 140-260 tokens each): gold and the variants that respect line breaks are best at document level (.48), and short chunks are worst (.42). System level is saturated (.96).
+- Line breaks: respecting the output's line breaks helps on WMT24, where they coincide with the paragraphs. It does not help on WMT25, where the output has many more line breaks than paragraphs: chunk256para ranks last.
+- Omissions: detection is best for short segments and declines with chunk size. Unsplit is worst. After omissions, the doc-level advantage of short chunks disappears (WMT25: unsplit .303, chunk448 .302, chunk64 .287); the system-level advantage remains (c@nl .546, chunk32 .541 vs gold .487, unsplit .495).

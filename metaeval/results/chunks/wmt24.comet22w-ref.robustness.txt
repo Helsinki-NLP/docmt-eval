@@ -1,0 +1,45 @@
+
+== wmt24 en-de perturb=under rate=0.1 dropped=2258 sentences; 17 systems, 130 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-ref gold           0.901    3.94      0.993 / 0.992          0.765 / 0.721          0.517 / 0.439          0.571 / 0.539    
+   comet22w-ref unsplit        0.883    3.65      0.993 / 0.993          0.750 / 0.735          0.494 / 0.429          0.573 / 0.543    
+   comet22w-ref combined@nl    0.965    6.57      0.993 / 0.989          0.794 / 0.706          0.461 / 0.339          0.562 / 0.515    
+   comet22w-ref chunk32        0.940    6.25      0.994 / 0.990          0.824 / 0.735          0.450 / 0.355          0.568 / 0.519    
+   comet22w-ref chunk64        0.921    5.42      0.994 / 0.990          0.824 / 0.691          0.467 / 0.377          0.569 / 0.526    
+   comet22w-ref chunk128       0.902    3.96      0.993 / 0.992          0.794 / 0.721          0.479 / 0.419          0.573 / 0.540    
+   comet22w-ref chunk256       0.891    3.69      0.992 / 0.992          0.794 / 0.735          0.489 / 0.428          0.574 / 0.543    
+   comet22w-ref chunk448       0.889    3.68      0.993 / 0.992          0.750 / 0.735          0.496 / 0.432          0.574 / 0.543    
+   comet22w-ref chunk128para   0.910    4.14      0.993 / 0.992          0.779 / 0.721          0.511 / 0.435          0.572 / 0.536    
+   comet22w-ref chunk256para   0.900    3.93      0.993 / 0.993          0.765 / 0.735          0.515 / 0.436          0.572 / 0.539    
+   comet22w-ref goldchunk256   0.892    3.69      0.993 / 0.993          0.779 / 0.735          0.490 / 0.429          0.574 / 0.544    
+   comet22w-ref goldchunk448   0.890    3.68      0.993 / 0.992          0.765 / 0.735          0.496 / 0.433          0.573 / 0.544    
+
+== wmt24 en-es perturb=under rate=0.1 dropped=2986 sentences; 14 systems, 146 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-ref gold           0.939    4.33      0.977 / 0.973          0.604 / 0.670          0.449 / 0.386          0.519 / 0.458    
+   comet22w-ref unsplit        0.903    3.80      0.974 / 0.969          0.626 / 0.626          0.410 / 0.362          0.525 / 0.463    
+   comet22w-ref combined@nl    0.976    6.54      0.973 / 0.977          0.473 / 0.648          0.368 / 0.276          0.511 / 0.416    
+   comet22w-ref chunk32        0.967    6.27      0.976 / 0.978          0.495 / 0.648          0.377 / 0.294          0.519 / 0.422    
+   comet22w-ref chunk64        0.953    5.41      0.978 / 0.978          0.582 / 0.758          0.382 / 0.314          0.517 / 0.433    
+   comet22w-ref chunk128       0.934    4.31      0.973 / 0.974          0.648 / 0.670          0.399 / 0.355          0.525 / 0.462    
+   comet22w-ref chunk256       0.929    3.99      0.972 / 0.969          0.648 / 0.670          0.408 / 0.366          0.529 / 0.465    
+   comet22w-ref chunk448       0.925    3.90      0.973 / 0.969          0.648 / 0.648          0.409 / 0.364          0.526 / 0.466    
+   comet22w-ref chunk128para   0.938    4.50      0.978 / 0.976          0.582 / 0.648          0.437 / 0.375          0.524 / 0.458    
+   comet22w-ref chunk256para   0.936    4.27      0.977 / 0.975          0.582 / 0.692          0.445 / 0.383          0.523 / 0.460    
+   comet22w-ref goldchunk256   0.929    3.99      0.972 / 0.969          0.648 / 0.670          0.410 / 0.367          0.527 / 0.466    
+   comet22w-ref goldchunk448   0.924    3.90      0.973 / 0.968          0.670 / 0.670          0.411 / 0.366          0.526 / 0.465    
+
+== wmt24 ja-zh perturb=under rate=0.1 dropped=2612 sentences; 14 systems, 183 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-ref gold           0.879    4.46      0.921 / 0.938          0.648 / 0.758          0.477 / 0.385          0.587 / 0.548    
+   comet22w-ref unsplit        0.855    3.94      0.920 / 0.940          0.692 / 0.736          0.476 / 0.391          0.587 / 0.553    
+   comet22w-ref combined@nl    0.884    5.08      0.906 / 0.924          0.692 / 0.692          0.444 / 0.370          0.573 / 0.538    
+   comet22w-ref chunk32        0.880    5.07      0.907 / 0.925          0.692 / 0.692          0.444 / 0.370          0.571 / 0.537    
+   comet22w-ref chunk64        0.879    4.85      0.915 / 0.932          0.692 / 0.692          0.457 / 0.375          0.580 / 0.540    
+   comet22w-ref chunk128       0.876    4.28      0.923 / 0.941          0.648 / 0.758          0.482 / 0.395          0.587 / 0.550    
+   comet22w-ref chunk256       0.871    4.04      0.921 / 0.942          0.670 / 0.736          0.480 / 0.396          0.585 / 0.550    
+   comet22w-ref chunk448       0.868    4.00      0.920 / 0.941          0.670 / 0.780          0.479 / 0.393          0.587 / 0.552    
+   comet22w-ref chunk128para   0.878    4.36      0.923 / 0.939          0.626 / 0.736          0.483 / 0.395          0.586 / 0.548    
+   comet22w-ref chunk256para   0.876    4.22      0.923 / 0.939          0.648 / 0.736          0.479 / 0.394          0.586 / 0.550    
+   comet22w-ref goldchunk256   0.871    4.05      0.921 / 0.942          0.692 / 0.780          0.478 / 0.392          0.587 / 0.551    
+   comet22w-ref goldchunk448   0.866    4.01      0.922 / 0.944          0.670 / 0.802          0.479 / 0.393          0.588 / 0.552    

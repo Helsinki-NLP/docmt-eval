@@ -1,0 +1,54 @@
+
+== wmt24 en-de perturb=over rate=0.1 dropped=2329 sentences; 17 systems, 130 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-mean gold           0.924    2.38      0.993 / 0.992          0.809 / 0.779          0.517 / 0.486          0.572 / 0.555    
+   comet22w-mean unsplit        0.916    2.30      0.993 / 0.991          0.809 / 0.750          0.494 / 0.466          0.573 / 0.557    
+   comet22w-mean length         0.914    6.47      0.988 / 0.988          0.750 / 0.750          0.348 / 0.287          0.559 / 0.508    
+   comet22w-mean lexical        0.901    4.10      0.991 / 0.987          0.750 / 0.676          0.366 / 0.335          0.560 / 0.533    
+   comet22w-mean combined       0.923    4.22      0.989 / 0.988          0.750 / 0.721          0.372 / 0.344          0.562 / 0.536    
+   comet22w-mean combined@nl    0.942    4.38      0.994 / 0.991          0.809 / 0.706          0.460 / 0.403          0.563 / 0.535    
+
+== wmt24 en-de perturb=under rate=0.1 dropped=2258 sentences; 17 systems, 130 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-mean gold           0.898    3.75      0.993 / 0.994          0.809 / 0.735          0.517 / 0.447          0.572 / 0.540    
+   comet22w-mean unsplit        0.883    3.65      0.993 / 0.994          0.809 / 0.735          0.494 / 0.429          0.573 / 0.543    
+   comet22w-mean length         0.950    7.85      0.988 / 0.979          0.750 / 0.632          0.348 / 0.261          0.559 / 0.504    
+   comet22w-mean lexical        0.920    5.04      0.991 / 0.991          0.750 / 0.647          0.366 / 0.309          0.560 / 0.519    
+   comet22w-mean combined       0.944    5.74      0.989 / 0.985          0.750 / 0.603          0.372 / 0.297          0.562 / 0.521    
+   comet22w-mean combined@nl    0.955    5.78      0.994 / 0.991          0.809 / 0.735          0.460 / 0.351          0.563 / 0.522    
+
+== wmt24 en-es perturb=over rate=0.1 dropped=3010 sentences; 14 systems, 146 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-mean gold           0.894    2.39      0.976 / 0.969          0.560 / 0.582          0.447 / 0.421          0.524 / 0.490    
+   comet22w-mean unsplit        0.856    2.16      0.969 / 0.964          0.604 / 0.604          0.410 / 0.390          0.525 / 0.490    
+   comet22w-mean length         0.937    6.91      0.901 / 0.885          0.319 / 0.385          0.293 / 0.222          0.518 / 0.421    
+   comet22w-mean lexical        0.921    4.26      0.930 / 0.929          0.363 / 0.407          0.304 / 0.276          0.516 / 0.456    
+   comet22w-mean combined       0.939    4.30      0.930 / 0.925          0.407 / 0.451          0.310 / 0.282          0.518 / 0.459    
+   comet22w-mean combined@nl    0.948    4.35      0.965 / 0.960          0.429 / 0.495          0.365 / 0.320          0.515 / 0.454    
+
+== wmt24 en-es perturb=under rate=0.1 dropped=2986 sentences; 14 systems, 146 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-mean gold           0.937    4.05      0.976 / 0.975          0.560 / 0.604          0.447 / 0.390          0.524 / 0.457    
+   comet22w-mean unsplit        0.903    3.80      0.969 / 0.967          0.604 / 0.626          0.410 / 0.362          0.525 / 0.463    
+   comet22w-mean length         0.973    8.57      0.901 / 0.891          0.319 / 0.451          0.293 / 0.229          0.518 / 0.404    
+   comet22w-mean lexical        0.957    5.23      0.930 / 0.936          0.363 / 0.451          0.304 / 0.270          0.516 / 0.435    
+   comet22w-mean combined       0.965    5.78      0.930 / 0.939          0.407 / 0.516          0.310 / 0.254          0.518 / 0.428    
+   comet22w-mean combined@nl    0.968    5.76      0.965 / 0.970          0.429 / 0.538          0.365 / 0.285          0.515 / 0.428    
+
+== wmt24 ja-zh perturb=over rate=0.1 dropped=2744 sentences; 14 systems, 183 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-mean gold           0.817    2.79      0.916 / 0.901          0.626 / 0.582          0.477 / 0.431          0.587 / 0.557    
+   comet22w-mean unsplit        0.792    2.61      0.912 / 0.891          0.670 / 0.604          0.476 / 0.429          0.587 / 0.558    
+   comet22w-mean length         0.803    4.36      0.892 / 0.874          0.604 / 0.538          0.447 / 0.397          0.564 / 0.535    
+   comet22w-mean lexical        0.799    3.13      0.905 / 0.889          0.670 / 0.560          0.450 / 0.425          0.567 / 0.547    
+   comet22w-mean combined       0.797    3.11      0.906 / 0.890          0.670 / 0.516          0.451 / 0.426          0.570 / 0.553    
+   comet22w-mean combined@nl    0.806    3.17      0.906 / 0.890          0.670 / 0.516          0.456 / 0.428          0.572 / 0.552    
+
+== wmt24 ja-zh perturb=under rate=0.1 dropped=2612 sentences; 14 systems, 183 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-mean gold           0.878    4.23      0.916 / 0.928          0.626 / 0.692          0.477 / 0.391          0.587 / 0.550    
+   comet22w-mean unsplit        0.855    3.94      0.912 / 0.924          0.670 / 0.714          0.476 / 0.391          0.587 / 0.553    
+   comet22w-mean length         0.868    5.63      0.892 / 0.900          0.604 / 0.604          0.447 / 0.362          0.564 / 0.527    
+   comet22w-mean lexical        0.864    4.54      0.905 / 0.918          0.670 / 0.648          0.450 / 0.381          0.567 / 0.540    
+   comet22w-mean combined       0.875    4.70      0.906 / 0.916          0.670 / 0.648          0.451 / 0.376          0.570 / 0.540    
+   comet22w-mean combined@nl    0.882    4.74      0.906 / 0.918          0.670 / 0.692          0.456 / 0.379          0.572 / 0.542    

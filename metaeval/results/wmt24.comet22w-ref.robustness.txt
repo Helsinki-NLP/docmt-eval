@@ -1,0 +1,54 @@
+
+== wmt24 en-de perturb=over rate=0.1 dropped=2329 sentences; 17 systems, 130 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-ref gold           0.899    2.22      0.993 / 0.992          0.765 / 0.794          0.517 / 0.491          0.571 / 0.555    
+   comet22w-ref unsplit        0.916    2.30      0.993 / 0.991          0.750 / 0.750          0.494 / 0.466          0.573 / 0.557    
+   comet22w-ref length         0.899    5.90      0.984 / 0.987          0.750 / 0.750          0.341 / 0.282          0.558 / 0.512    
+   comet22w-ref lexical        0.877    3.25      0.988 / 0.985          0.691 / 0.662          0.357 / 0.328          0.560 / 0.536    
+   comet22w-ref combined       0.897    3.43      0.986 / 0.987          0.706 / 0.721          0.366 / 0.339          0.562 / 0.539    
+   comet22w-ref combined@nl    0.916    3.56      0.993 / 0.990          0.794 / 0.691          0.461 / 0.408          0.562 / 0.538    
+
+== wmt24 en-de perturb=under rate=0.1 dropped=2258 sentences; 17 systems, 130 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-ref gold           0.901    3.94      0.993 / 0.992          0.765 / 0.721          0.517 / 0.439          0.571 / 0.539    
+   comet22w-ref unsplit        0.883    3.65      0.993 / 0.993          0.750 / 0.735          0.494 / 0.429          0.573 / 0.543    
+   comet22w-ref length         0.954    8.34      0.984 / 0.976          0.750 / 0.603          0.341 / 0.254          0.558 / 0.505    
+   comet22w-ref lexical        0.935    6.11      0.988 / 0.983          0.691 / 0.603          0.357 / 0.285          0.560 / 0.513    
+   comet22w-ref combined       0.956    6.50      0.986 / 0.979          0.706 / 0.618          0.366 / 0.285          0.562 / 0.516    
+   comet22w-ref combined@nl    0.965    6.57      0.993 / 0.989          0.794 / 0.706          0.461 / 0.339          0.562 / 0.515    
+
+== wmt24 en-es perturb=over rate=0.1 dropped=3010 sentences; 14 systems, 146 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-ref gold           0.867    2.16      0.977 / 0.974          0.604 / 0.648          0.449 / 0.426          0.519 / 0.488    
+   comet22w-ref unsplit        0.856    2.16      0.974 / 0.968          0.626 / 0.626          0.410 / 0.390          0.525 / 0.490    
+   comet22w-ref length         0.918    6.19      0.918 / 0.906          0.341 / 0.407          0.289 / 0.220          0.517 / 0.424    
+   comet22w-ref lexical        0.888    3.24      0.932 / 0.929          0.341 / 0.451          0.300 / 0.271          0.513 / 0.462    
+   comet22w-ref combined       0.910    3.36      0.939 / 0.932          0.363 / 0.429          0.307 / 0.280          0.515 / 0.466    
+   comet22w-ref combined@nl    0.920    3.39      0.973 / 0.969          0.473 / 0.538          0.368 / 0.326          0.511 / 0.461    
+
+== wmt24 en-es perturb=under rate=0.1 dropped=2986 sentences; 14 systems, 146 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-ref gold           0.939    4.33      0.977 / 0.973          0.604 / 0.670          0.449 / 0.386          0.519 / 0.458    
+   comet22w-ref unsplit        0.903    3.80      0.974 / 0.969          0.626 / 0.626          0.410 / 0.362          0.525 / 0.463    
+   comet22w-ref length         0.978    9.03      0.918 / 0.910          0.341 / 0.473          0.289 / 0.226          0.517 / 0.402    
+   comet22w-ref lexical        0.970    6.19      0.932 / 0.938          0.341 / 0.473          0.300 / 0.259          0.513 / 0.421    
+   comet22w-ref combined       0.973    6.53      0.939 / 0.946          0.363 / 0.495          0.307 / 0.245          0.515 / 0.418    
+   comet22w-ref combined@nl    0.976    6.54      0.973 / 0.977          0.473 / 0.648          0.368 / 0.276          0.511 / 0.416    
+
+== wmt24 ja-zh perturb=over rate=0.1 dropped=2744 sentences; 14 systems, 183 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-ref gold           0.798    2.59      0.921 / 0.907          0.648 / 0.560          0.477 / 0.432          0.587 / 0.559    
+   comet22w-ref unsplit        0.792    2.61      0.920 / 0.899          0.692 / 0.626          0.476 / 0.429          0.587 / 0.558    
+   comet22w-ref length         0.794    4.05      0.890 / 0.871          0.670 / 0.516          0.434 / 0.394          0.562 / 0.535    
+   comet22w-ref lexical        0.782    2.72      0.907 / 0.890          0.670 / 0.538          0.437 / 0.424          0.566 / 0.548    
+   comet22w-ref combined       0.783    2.74      0.906 / 0.890          0.670 / 0.538          0.439 / 0.422          0.570 / 0.554    
+   comet22w-ref combined@nl    0.795    2.79      0.906 / 0.892          0.692 / 0.582          0.444 / 0.425          0.573 / 0.553    
+
+== wmt24 ja-zh perturb=under rate=0.1 dropped=2612 sentences; 14 systems, 183 docs
+   metric  cond         det_acc    drop  sys_pearson none/pert  sys_kendall none/pert  doc_pearson none/pert   doc_acc_eq none/pert
+   comet22w-ref gold           0.879    4.46      0.921 / 0.938          0.648 / 0.758          0.477 / 0.385          0.587 / 0.548    
+   comet22w-ref unsplit        0.855    3.94      0.920 / 0.940          0.692 / 0.736          0.476 / 0.391          0.587 / 0.553    
+   comet22w-ref length         0.875    5.87      0.890 / 0.908          0.670 / 0.582          0.434 / 0.355          0.562 / 0.526    
+   comet22w-ref lexical        0.871    4.96      0.907 / 0.928          0.670 / 0.670          0.437 / 0.370          0.566 / 0.537    
+   comet22w-ref combined       0.880    5.02      0.906 / 0.922          0.670 / 0.648          0.439 / 0.367          0.570 / 0.538    
+   comet22w-ref combined@nl    0.884    5.08      0.906 / 0.924          0.692 / 0.692          0.444 / 0.370          0.573 / 0.538    

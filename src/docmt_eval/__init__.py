@@ -4,6 +4,7 @@ sentence-level metrics after automatic post-hoc sentence alignment."""
 from .align import AlignConfig, Bead, align, align_lengths
 from .core import AlignedSegment, Aligner
 from .evaluate import EvalResult, evaluate, evaluate_document
+from .merge import merge_segments
 from .metrics import compute_metrics
 from .segment import join_sentences, split_sentences
 
@@ -26,6 +27,7 @@ __all__ = [
     "evaluate",
     "evaluate_document",
     "join_sentences",
+    "merge_segments",
     "split_sentences",
     "__version__",
 ]

@@ -1,0 +1,15 @@
+# Roihu settings for the COMET runs. Copy to roihu/config.sh (git-ignored) and
+# set PROJECT before the first job:   cp roihu/config.sh.example roihu/config.sh
+# Sourced by setup.sbatch and comet.sbatch.
+
+PROJECT=project_XXXXXXX                                   # <- your CSC project (MyCSC > Projects)
+WORK=/scratch/$PROJECT/$USER/docmt-eval/metaeval          # where metaeval/ is synced to
+VENV=/projappl/$PROJECT/docmt-comet-venv                  # venv on top of the PyTorch module
+export HF_HOME=/scratch/$PROJECT/$USER/hf-cache           # model cache (home is only 15 GiB)
+
+# PyTorch module (includes CUDA); worked in December 2026. Check with
+#   module spider pytorch        (on roihu-gpu.csc.fi)
+PYTORCH_MODULE=python-pytorch/2.13
+
+MODEL=${MODEL:-Unbabel/wmt22-comet-da}                   # override: MODEL=... sbatch comet.sbatch
+BATCH=${BATCH:-32}
