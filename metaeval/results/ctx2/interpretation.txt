@@ -1,0 +1,27 @@
+Context experiment, round 2 (COMET-22 wmt22-comet-da), 2026-12-11
+Where does the hypothesis context come from? (k=2, masked pooling, combined@nl segments)
+  doc2   hypothesis gets the preceding *reference* segments (Vernikos et al. 2022)
+  d2hyp  hypothesis gets its own preceding segments (system output)
+  d2mt0  hypothesis gets no context (source and reference still do)
+Scores: 22 files, 713,019 new triples, 3997 s GPU. Roihu scores = local masked scores (max |diff| 8e-7).
+
+WMT25 means over 8 pairs, ref-weighted (comet22w-ref):
+                     gold  unspl  c@nl   c32  sl2seg  doc2  d2hyp d2mt0
+ sys Pearson         .509  .523  .607  .611  .567   .657  .625  .554
+ doc Pearson         .309  .326  .324  .335  .325   .299  .293  .222
+ omission detection  .908  .867  .924  .922  .921   .871  .878  .780
+ sys after omissions .487  .495  .546  .541  .509   .607  .555  .508
+Unweighted sys: doc2 .726, d2hyp .694, d2mt0 .652, c@nl .677.
+
+Mean score of omitted (empty-mt) aligned segments, WMT25 under (n=8175):
+  c@nl .478 (non-empty .829), doc2 .316 (.771), d2hyp .321 (.736), d2mt0 .323 (.637)
+
+- The reference-leakage explanation is not supported:
+  - hypothesis context does not recover doc-level correlation (.293 vs .299) and barely changes omission detection (.878 vs .871)
+  - empty segments get *lower* scores with context than without (.32 vs .48), so they are not lifted by reference context
+- The authors' choice (reference context for the hypothesis) is the best of the three:
+  - system level .657 vs .625 (own context) vs .554 (no context)
+  - per pair, doc2 is better than or equal to d2hyp in 7 of 8 WMT25 pairs; the largest gap is en-ja (.401 vs .233)
+- Without hypothesis context (d2mt0) everything gets worse, even compared with no context at all (c@nl): contextualised source/reference embeddings compared with a context-free hypothesis embedding do not fit together.
+- The weak doc-level/omission results must come from elsewhere. One plausible candidate (not tested): extra variance, because an omission changes the alignment and with it the context of the following segments, so scores move in both directions.
+- Recommendation unchanged: doccomet2 (authors' version) for system ranking; aligned segments/chunks for document scores and omission detection.

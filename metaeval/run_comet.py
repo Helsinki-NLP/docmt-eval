@@ -8,6 +8,13 @@ triple-id order) and <name>.<modelshort>.done.json. Inputs already done are
 skipped (resumable). Reference-free models (QE, e.g. Unbabel/wmt22-cometkiwi-da)
 get only src and mt.
 
+Triples with src_ctx / mt_ctx / ref_ctx lists (prepare_context.py, Doc-COMET
+style) are scored with context: each side becomes "ctx1 </s> ctx2 </s> text"
+(the tokenizer's separator, as in Vernikos et al. 2022, add_context.py) and
+model.enable_context() restricts the pooling to the last part (the same code
+as their doc-mt-metrics fork, included in unbabel-comet >= 2.1). Rows without
+context are scored exactly as without it.
+
 Note: COMET encoders (XLM-R) truncate each of src/mt/ref at 512 tokens, so
 long segments (e.g. whole documents in the "unsplit" condition) are scored on
 their first 512 tokens only.
@@ -82,6 +89,14 @@ def main(argv=None):
         t0 = time.time()
         with gzip.open(path, "rt", encoding="utf-8") as f:
             triples = [json.loads(ln) for ln in f]
+        if any("src_ctx" in t for t in triples):
+            if not hasattr(model, "enable_context") or getattr(model.hparams, "pool", None) != "avg":
+                raise SystemExit(f"{name}: context inputs need a RegressionMetric with avg pooling")
+            model.enable_context()
+            sep = f" {model.encoder.tokenizer.sep_token} "
+            triples = [{k: sep.join(list(t.get(k + "_ctx", [])) + [t[k]]) for k in ("src", "mt", "ref")}
+                       for t in triples]
+            print(f"{name}: context enabled (separator {sep.strip()!r})", file=sys.stderr)
         if no_ref:
             triples = [{"src": t["src"], "mt": t["mt"]} for t in triples]
         # length-sorted batches are much faster; restore the order afterwards

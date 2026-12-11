@@ -2,6 +2,7 @@
 sentence-level metrics after automatic post-hoc sentence alignment."""
 
 from .align import AlignConfig, Bead, align, align_lengths
+from .cache import ScoreCache
 from .core import AlignedSegment, Aligner
 from .evaluate import EvalResult, evaluate, evaluate_document
 from .merge import merge_segments
@@ -21,6 +22,7 @@ __all__ = [
     "Aligner",
     "Bead",
     "EvalResult",
+    "ScoreCache",
     "align",
     "align_lengths",
     "compute_metrics",

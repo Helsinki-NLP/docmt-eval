@@ -17,10 +17,10 @@ sdist and the wheel.
 | --- | --- | --- |
 | `*.py`, `*.sh`, `roihu/` | yes | |
 | `results/**/*.txt`, `results/**/*.csv` | yes | the final tables |
-| `comet_scores/`, `comet_scores_chunks/` | yes (5 MB) | COMET-22 segment scores; about 1.5 GPU hours to recompute |
+| `comet_scores/`, `comet_scores_chunks/`, `comet_scores_ctx/` | yes | COMET-22 segment scores (GPU hours to recompute) |
 | `data/mt-metrics-eval-v2/` | no (3.3 GB) | download, see Setup |
 | `mt-metrics-eval/` | no | clone, see Setup |
-| `comet_inputs/`, `comet_inputs_chunks/` | no (270 MB) | `prepare_comet_all.sh`, `prepare_chunks_all.sh` (deterministic, about 10 min) |
+| `comet_inputs/`, `comet_inputs_chunks/`, `comet_inputs_ctx/` | no (400 MB) | `prepare_comet_all.sh`, `prepare_chunks_all.sh`, `prepare_context_all.sh` (deterministic, about 15 min) |
 | `results/**/*.json` | no (73 MB) | per-document scores, written by the scoring and postprocess scripts |
 | `hf-cache/` | no | XLM-R tokenizer / COMET model, downloaded on first use |
 
@@ -106,6 +106,60 @@ tables for the string metrics on chunks (`results/chunks/*.strings.*`) and
 `strings_summary.txt` are made with `correlate.py` / `robustness.py` as in
 `chunks_postprocess.sh`.
 
+### 4. Context: SLIDE windows and Doc-COMET
+
+```bash
+./prepare_context_all.sh    # -> comet_inputs_ctx/ (only new triples), roihu/inputs_ctx.txt
+# GPU: roihu/inputs_ctx.txt -> comet_scores_ctx/ (about 1.5-2 h on a GH200), see roihu/README.md
+./ctx_postprocess.sh        # -> results/ctx/wmt2?.{comet22,comet22w-ref}.*, results/ctx/summary.txt
+```
+
+Built on the combined@nl segments of `comet_inputs/` (no re-alignment):
+
+- `slideW` (W = 2, 3, 4): every aligned segment i is scored as the window
+  of segments i-W+1 .. i joined (SLIDE, Raunak et al. 2024; stride 1, shorter
+  windows at the document start); document score = mean over windows.
+  `slideWseg`: every segment gets the mean of the windows containing it.
+- `doccomet2`: every aligned segment is scored on its own with the 2
+  preceding aligned segments as context, and the pooling is restricted to the
+  segment (Doc-COMET, Vernikos et al. 2022). As in the authors' code, the
+  source gets source context and the hypothesis and the reference get
+  reference context, joined with `</s>`. `run_comet.py` detects the
+  `*_ctx` fields and calls `model.enable_context()`; the masking code ships
+  with unbabel-comet 2.2. Checked on CPU: without context the scores are
+  identical to plain COMET; with context they change (mean |diff| 0.06).
+
+The index lists three parts (`comet_inputs`, `comet_inputs_chunks`,
+`comet_inputs_ctx`); `aggregate_comet.py --part-scores` joins their scores.
+
+Round 2 asks where the hypothesis context should come from: `doccomet2hyp`
+gives the hypothesis its own preceding segments (system output),
+`doccomet2mt0` gives it no context; source and reference context and the
+masking are unchanged.
+
+```bash
+./prepare_context2_all.sh   # -> comet_inputs_ctx2/, roihu/inputs_ctx2.txt
+# GPU: roihu/inputs_ctx2.txt -> comet_scores_ctx2/ (about 1 h on a GH200)
+ROUND=2 ./ctx_postprocess.sh   # -> results/ctx2/
+```
+
+### 5. Omission oracle: alignment noise vs metric
+
+The "under" runs re-align the shortened hypothesis; around an omission,
+segment boundaries (and Doc-COMET context) change. `prepare_oracle.py`
+recomputes the dropped sentences with the same RNG and removes them inside
+the segments of the unperturbed combined@nl alignment instead, so only the
+segments that lost a sentence change (plus, for `doccomet2hyp`, the context
+of the next two). Checks per document: the aligner's sentences are exactly
+the perturbation's sentences, and the kept text equals the real "under"
+hypothesis.
+
+```bash
+./prepare_oracle_all.sh     # -> comet_inputs_oracle/, roihu/inputs_oracle.txt (about 5 min)
+# GPU: roihu/inputs_oracle.txt -> comet_scores_oracle/ (about 10 min)
+./oracle_postprocess.sh     # -> results/oracle/summary.txt (real vs oracle alignment)
+```
+
 ## Which file backs which claim in the main README
 
 | claim | file |
@@ -129,5 +183,8 @@ tables for the string metrics on chunks (`results/chunks/*.strings.*`) and
 | `run_comet.py` | COMET scoring of triples files (GPU) |
 | `aggregate_comet.py` | segment scores to document and system scores (`--weight none/ref/hyp/mean`) |
 | `prepare_chunks.py` | chunk conditions on top of the combined@nl alignment |
+| `prepare_context.py` | SLIDE windows and Doc-COMET context conditions |
+| `prepare_oracle.py` | omission oracle: "under" without re-alignment |
+| `prepare_context2.py` | Doc-COMET variants: hypothesis with its own context / without context |
 | `string_chunks.py` | BLEU/chrF/chrF++ on the chunk conditions |
 | `comet_analysis.py`, `comet_weight_compare.py`, `comet_token_stats.py`, `chunks_summary.py` | summaries |

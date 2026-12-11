@@ -1,0 +1,39 @@
+Omission oracle (COMET-22 wmt22-comet-da), 2026-12-11
+"under" (10 % of hypothesis sentences dropped) scored twice:
+  real    the shortened hypothesis is re-aligned (as in all earlier robustness numbers)
+  oracle  the alignment of the unperturbed hypothesis is kept, dropped sentences removed in place
+Scores: 11 files, 105,105 new triples, 570 s GPU. Re-alignment changes 17 % of the "under" segments
+(35,206 merged segments; 81 % of documents affected); the oracle changes only the 31,249 segments
+that lost a sentence.
+
+WMT25 means, ref-weighted (comet22w-ref)           c@nl          doc2          d2hyp
+                                              real oracle   real oracle   real oracle
+ omission detection                           .924  .972    .871  .975    .878  .968
+ sys Pearson after omissions                  .546  .588    .607  .638    .555  .588
+ doc Pearson after omissions                  .288  .257    .263  .232    .250  .223
+ score drop per doc from the omission alone          4.85          5.15          6.27
+ drop added by re-alignment (mean / sd)      -0.70 / 4.5   -1.40 / 5.1   -1.69 / 5.4
+ docs: oracle drops, real does not            .052          .106          .094
+Unweighted: omission detection real/oracle c@nl .878/.972, doc2 .817/.974, d2hyp .857/.963.
+
+- Doc-COMET's weak omission detection is caused entirely by re-alignment. With the oracle alignment,
+  doc2 detects omissions best of the three (.975; WMT24 .958), and the omission alone lowers its
+  score more than plain COMET (5.15 vs 4.85 points per document).
+- Re-alignment partly hides omissions. The aligner merges the gap into neighbouring segments, and
+  this *raises* the score again (mean -0.7 points for c@nl, -1.4 for doc2, -1.7 for d2hyp). For
+  Doc-COMET the effect is about twice as large, because the merged segments also change the context
+  of the following ones. In 10 % of the documents (doc2) this cancels the drop completely
+  (c@nl: 5 %).
+- cs-de and cs-uk are exceptions: there re-alignment adds a positive drop on average, with a very
+  large spread (sd 9-12 points), i.e. occasional large mis-alignments after an omission.
+- System level after omissions also improves with the oracle (c@nl .546 -> .588, doc2 .607 -> .638).
+- Doc Pearson after omissions is *lower* with the oracle. This is expected: humans judged the
+  complete translation, so a metric that penalises the artificial omissions more strongly drifts
+  further away from those judgements. Here this measure shows robustness to the perturbation, not
+  quality.
+- Not explained by this: Doc-COMET's lower doc-level correlation on the unperturbed data (.299 vs
+  .324 for c@nl). The oracle only concerns the perturbation.
+- Consequence for docmt-eval: the alignment of omissions (a reference sentence with no hypothesis
+  counterpart) costs about 5 points of omission detection for plain COMET and 10 for Doc-COMET.
+  Making the aligner leave such sentences unaligned (0-1 bead) instead of merging them would be
+  the place to improve; this needs a careful check that normal 1-2 merges do not suffer.

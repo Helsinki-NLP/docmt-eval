@@ -132,3 +132,43 @@ rsync -av "$REMOTE/comet_scores_chunks/" comet_scores_chunks/
 ```
 
 The results go to `results/chunks/`: `wmt2?.{comet22,comet22w-ref}.correlate.txt` and `.robustness.txt`. They need the first run's scores in `comet_scores/` as well, which are already on the Mac.
+
+## Context experiment (SLIDE windows and Doc-COMET)
+
+`prepare_context_all.sh` writes the new triples to `comet_inputs_ctx/`: 22 files, 1.12 M triples, 257 M tokens, 129 MB. `run_comet.py` scores the Doc-COMET triples (those with context fields) with `model.enable_context()`; no extra packages are needed.
+
+Up (from your local clone):
+
+```bash
+cd docmt-eval/metaeval
+REMOTE=<user>@roihu-gpu.csc.fi:/scratch/project_XXXXXXX/<user>/docmt-eval/metaeval
+rsync -av *.py comet_inputs_ctx "$REMOTE/"
+rsync -av --exclude config.sh roihu/ "$REMOTE/roihu/"
+```
+
+On Roihu:
+
+```bash
+cd /scratch/project_XXXXXXX/$USER/docmt-eval/metaeval
+sbatch --account=project_XXXXXXX --array=1-$(wc -l < roihu/inputs_ctx.txt) \
+       --export=ALL,INPUTS=roihu/inputs_ctx.txt,OUTDIR=comet_scores_ctx roihu/comet.sbatch
+```
+
+Estimate: about 1.5-2 GPU hours in total, at most about 10 min per task.
+
+Down and postprocess (local):
+
+```bash
+rsync -av "$REMOTE/comet_scores_ctx/" comet_scores_ctx/
+./ctx_postprocess.sh
+```
+
+The tables need the scores of the first run (`comet_scores/`) and of the chunk run (`comet_scores_chunks/`) as well.
+
+### Round 2: hypothesis context (doccomet2hyp, doccomet2mt0)
+
+`prepare_context2_all.sh` writes `comet_inputs_ctx2/` (22 files, 713 k triples, 148 M tokens). Same steps as above, with `comet_inputs_ctx2`, `roihu/inputs_ctx2.txt` and `OUTDIR=comet_scores_ctx2`; afterwards `ROUND=2 ./ctx_postprocess.sh`. About 1 GPU hour in total.
+
+## Omission oracle
+
+`prepare_oracle_all.sh` writes `comet_inputs_oracle/` (11 files, 105 k triples). Upload `*.py`, `comet_inputs_oracle` and `roihu/`, then submit with `--array=1-11 --export=ALL,INPUTS=roihu/inputs_oracle.txt,OUTDIR=comet_scores_oracle`. After syncing `comet_scores_oracle/` back, run `./oracle_postprocess.sh`. About 10 GPU minutes in total.

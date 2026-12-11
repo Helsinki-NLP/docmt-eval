@@ -1,0 +1,28 @@
+Context experiment (COMET-22 wmt22-comet-da), 2026-12-11
+Scores: 22 files, 1,120,651 new triples, 6348 s GPU (GH200). Base and chunk scores are reused.
+Check: Doc-COMET scores from Roihu are identical to masked scores recomputed locally (max |diff| 0.0) and differ from unmasked ones (up to 0.33).
+Tables: summary.txt, wmt2?.{comet22,comet22w-ref}.{correlate,robustness}.txt
+
+Reference-length weighted, means over the 8 WMT25 pairs (rank among 12 conditions):
+             gold  unspl  c@nl  c32   c64   sl2   sl3   sl4  sl2seg sl3seg sl4seg doc2
+ sys        .509  .523  .607  .611  .584  .567  .540  .526  .567  .542  .529  .657 (rank 2.2)
+ doc        .309  .326  .324  .335  .335  .320  .311  .308  .325  .316  .312  .299
+ omission   .908  .867  .924  .922  .917  .921  .908  .900  .921  .907  .898  .871
+ sys, pert  .487  .495  .546  .541  .514  .508  .489  .478  .509  .487  .475  .607
+Unweighted, sys WMT25: doc2 .726 vs c@nl .677, gold .524, unsplit .566.
+
+- Doc-COMET on aligned segments (doccomet2) is the best system-level metric so far on WMT25:
+  - best in 6 of 8 pairs, and better than both gold and unsplit in 6 of 8 (not cs-uk, en-ru)
+  - cs-de .809, en-cs .707, en-ja .401, en-ko .894, en-uk .718, ja-zh .848
+  - its advantage remains under 10 % omissions (.607 vs .546 for c@nl)
+  - on WMT24 (system level saturated, .96) there is no difference
+- At document level Doc-COMET is the weakest condition (.299 WMT25, .427 WMT24), and it detects omissions worst (.871).
+  A likely cause is that, following the authors, the hypothesis gets *reference* context. An omitted hypothesis segment (empty mt) is encoded next to reference text, and through attention this probably lifts its score; a whole document then benefits from reference information.
+  A variant with the hypothesis' own context would test this (about 0.39 M triples, about 40 min of GPU time).
+- SLIDE windows do not beat plain aligned segments or 32/64-token chunks at any level:
+  - system level falls with window size (.567 / .540 / .526)
+  - at document level, the per-segment variants are a little better than window means; on WMT24 slide4seg (.452) comes closest to gold (.481)
+- Overall:
+  - system ranking: Doc-COMET context on aligned segments
+  - document scores: aligned chunks of 32-64 tokens (WMT25) or gold paragraphs where they exist (WMT24)
+  - omission detection: plain aligned segments with reference-length weighting

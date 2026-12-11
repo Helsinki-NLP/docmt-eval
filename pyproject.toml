@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "docmt-eval"
-version = "0.2.0"
+version = "0.3.0"
 description = "Evaluate document- and paragraph-level machine translation with sentence-level metrics (BLEU, chrF, TER, COMET) after automatic sentence alignment"
 readme = "README.md"
 license = "MIT"
@@ -45,3 +45,4 @@ exclude = ["/metaeval", "/.claude", "/dist"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--doctest-modules --import-mode=importlib"
+filterwarnings = ["ignore:no source given:UserWarning"]

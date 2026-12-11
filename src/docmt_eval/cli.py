@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import warnings
 from typing import List, Optional
 
 from . import __version__
@@ -17,7 +19,9 @@ from .metrics import (
     COMET_WEIGHTS,
     DEFAULT_COMET_MODEL,
     DEFAULT_COMET_WEIGHT,
+    DEFAULT_DOC_COMET_CONTEXT,
     DEFAULT_METRICS,
+    MT_CONTEXTS,
 )
 from .segment import NEWLINE_MODES, SPLITTERS
 
@@ -87,13 +91,28 @@ def build_parser() -> argparse.ArgumentParser:
                     help="search band around the diagonal in sentences (0: full search)")
 
     me = p.add_argument_group("metrics")
-    me.add_argument("-m", "--metrics", nargs="+", default=list(DEFAULT_METRICS),
+    me.add_argument("-m", "--metrics", nargs="+", default=None,
                     choices=AVAILABLE_METRICS, metavar="METRIC",
-                    help=f"metrics to compute: {', '.join(AVAILABLE_METRICS)}")
+                    help=f"metrics to compute: {', '.join(AVAILABLE_METRICS)}. Default: "
+                    f"{' '.join(DEFAULT_METRICS)}, with doc-comet (COMET-22 with document "
+                    "context) as the system score; doc-comet is skipped with a note if "
+                    "there is no --src or COMET is not installed")
     me.add_argument("--tokenize", help="sacrebleu tokenizer for BLEU (e.g. 13a, zh, ja-mecab)")
     me.add_argument("--comet-model", default=DEFAULT_COMET_MODEL, help="COMET model")
     me.add_argument("--batch-size", type=int, default=16, help="COMET batch size")
     me.add_argument("--gpus", type=int, default=0, help="GPUs for COMET")
+    me.add_argument("--doc-comet-context", type=int, default=DEFAULT_DOC_COMET_CONTEXT,
+                    help="preceding aligned segments used as context by doc-comet")
+    me.add_argument("--doc-comet-mt-context", choices=MT_CONTEXTS, default="ref",
+                    help="context of the system output in doc-comet: the preceding "
+                    "reference segments (as in the original Doc-COMET), its own preceding "
+                    "output, or none")
+    me.add_argument("--comet-cache", metavar="FILE", default=None,
+                    help="SQLite file caching COMET/Doc-COMET segment scores (default: "
+                    "$DOCMT_EVAL_CACHE or ~/.cache/docmt-eval/comet-scores.sqlite)")
+    me.add_argument("--no-comet-cache", action="store_true",
+                    help="do not read or write the COMET score cache or use installed packs "
+                    "(manage both with 'docmt-eval cache --help')")
     me.add_argument("--comet-weighting", choices=COMET_WEIGHTS, default=DEFAULT_COMET_WEIGHT,
                     help="average COMET segment scores weighted by the character length "
                     "of the reference (default), the mean of hypothesis and reference, "
@@ -101,6 +120,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     out = p.add_argument_group("output")
     out.add_argument("--json", action="store_true", help="print results as JSON")
+    out.add_argument("-v", "--verbose", action="store_true",
+                     help="show metric signatures (incl. the COMET model), mark the system "
+                     "score, show COMET cache use and alignment shapes, and let model "
+                     "downloads and PyTorch Lightning print their progress and messages")
     out.add_argument("-o", "--output-aligned",
                      help="write aligned segments to this file (.jsonl for JSON lines with "
                      "segment scores, anything else for TSV: doc, shape, hyp, refs..., src)")
@@ -161,34 +184,111 @@ def write_segments(result: EvalResult, path: Optional[str]) -> None:
             f.close()
 
 
+def build_cache_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="docmt-eval cache",
+        description="Manage the local COMET score cache and shareable score packs.",
+    )
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("list", help="show the local cache and the installed packs")
+    pk = sub.add_parser("pack", help="build a pack from score files (default: the local cache)")
+    pk.add_argument("out", help="pack file to write (e.g. wmt25-comet22.sqlite)")
+    pk.add_argument("sources", nargs="*", help="cache or pack files to merge")
+    pk.add_argument("--name", help="pack name (default: file name)")
+    pk.add_argument("--description", default="", help="free-text description")
+    dl = sub.add_parser("download", help="download and install a pack from a URL")
+    dl.add_argument("url")
+    dl.add_argument("--sha256", help="expected checksum (default: <url>.sha256 if it exists)")
+    dl.add_argument("--name", help="install under this name")
+    ins = sub.add_parser("install", help="install a pack file you already have")
+    ins.add_argument("file")
+    ins.add_argument("--sha256", help="expected checksum")
+    ins.add_argument("--name", help="install under this name")
+    rm = sub.add_parser("remove", help="uninstall a pack")
+    rm.add_argument("name")
+    for sp in sub.choices.values():
+        sp.add_argument("--packs-dir", help="packs directory (default: $DOCMT_EVAL_PACKS or "
+                        "packs/ next to the local cache)")
+    return p
+
+
+def cache_main(argv: List[str]) -> int:
+    from . import cache as C
+
+    args = build_cache_parser().parse_args(argv)
+    packs_dir = args.packs_dir
+    try:
+        if args.cmd == "list":
+            local = C.default_cache_path()
+            n = C.pack_info(local)["entries"] if os.path.isfile(local) else "0 (not created yet)"
+            print(f"local cache: {local}  entries: {n}")
+            d = packs_dir or C.default_packs_dir()
+            packs = C.list_packs(d)
+            print(f"packs dir:   {d}  ({len(packs)} installed)")
+            for path in packs:
+                info = C.pack_info(path)
+                print(f"  {os.path.basename(path)}  entries: {info['entries']}  "
+                      f"created: {info.get('created', '?')}  {info.get('description', '')}")
+        elif args.cmd == "pack":
+            sources = args.sources or [C.default_cache_path()]
+            info = C.build_pack(args.out, sources, args.name, args.description)
+            with open(args.out + ".sha256", "w") as f:
+                f.write(f"{info['sha256']}  {os.path.basename(args.out)}\n")
+            print(f"wrote {args.out} ({info['entries']} entries) and {args.out}.sha256")
+            print(f"sha256: {info['sha256']}")
+        elif args.cmd == "download":
+            path = C.download_pack(args.url, packs_dir, args.sha256, args.name)
+            print(f"installed {path} ({C.pack_info(path)['entries']} entries)")
+        elif args.cmd == "install":
+            path = C.install_pack(args.file, packs_dir, args.sha256, args.name)
+            print(f"installed {path} ({C.pack_info(path)['entries']} entries)")
+        elif args.cmd == "remove":
+            print(f"removed {C.remove_pack(args.name, packs_dir)}")
+    except (ValueError, OSError) as e:
+        raise SystemExit(f"docmt-eval cache: error: {e}")
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "cache":
+        return cache_main(argv[1:])
     args = build_parser().parse_args(argv)
     hyp, refs, src = _load(args)
     metrics = [] if args.align_only else args.metrics
-    if "comet" in metrics and src is None:
-        raise SystemExit("docmt-eval: error: COMET needs the source (--src)")
-    result = evaluate(
-        hyp, refs, src, metrics,
-        splitter=args.hyp_split,
-        ref_splitter=args.ref_split,
-        src_splitter=args.src_split,
-        lang=args.lang,
-        src_lang=args.src_lang,
-        newlines=args.newlines,
-        bleu_tokenize=args.tokenize,
-        comet_model=args.comet_model,
-        comet_batch_size=args.batch_size,
-        comet_gpus=args.gpus,
-        comet_weighting=args.comet_weighting,
-        merge_tokens=args.merge_tokens or None,
-        merge_tokenizer=args.merge_tokenizer,
-        segment_level=bool(args.output_aligned and args.output_aligned.endswith(".jsonl")),
-        method=args.method,
-        similarity=args.similarity,
-        length_weight=args.length_weight,
-        max_merge=args.max_merge,
-        band=args.band or None,
-    )
+    if metrics and src is None and {"comet", "doc-comet"} & set(metrics):
+        raise SystemExit("docmt-eval: error: COMET and Doc-COMET need the source (--src)")
+    if not args.verbose:
+        from .metrics import quiet_comet_logging
+
+        quiet_comet_logging()
+    with warnings.catch_warnings():  # notes are part of the printed result
+        warnings.simplefilter("ignore", UserWarning)
+        result = evaluate(
+            hyp, refs, src, metrics,
+            doc_comet_context=args.doc_comet_context,
+            doc_comet_mt_context=args.doc_comet_mt_context,
+            comet_cache=False if args.no_comet_cache else args.comet_cache,
+            splitter=args.hyp_split,
+            ref_splitter=args.ref_split,
+            src_splitter=args.src_split,
+            lang=args.lang,
+            src_lang=args.src_lang,
+            newlines=args.newlines,
+            bleu_tokenize=args.tokenize,
+            comet_model=args.comet_model,
+            comet_batch_size=args.batch_size,
+            comet_gpus=args.gpus,
+            comet_weighting=args.comet_weighting,
+            merge_tokens=args.merge_tokens or None,
+            merge_tokenizer=args.merge_tokenizer,
+            segment_level=bool(args.output_aligned and args.output_aligned.endswith(".jsonl")),
+            method=args.method,
+            similarity=args.similarity,
+            length_weight=args.length_weight,
+            max_merge=args.max_merge,
+            band=args.band or None,
+        )
     if args.align_only:
         write_segments(result, args.output_aligned)
         if args.output_aligned and args.output_aligned != "-":
@@ -199,7 +299,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.json:
         print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
     else:
-        print(result)
+        print(result.format(verbose=args.verbose))
     return 0
 
 

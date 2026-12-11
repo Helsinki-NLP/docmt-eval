@@ -1,7 +1,10 @@
 # docmt-eval
 
 Evaluate **document-level** and **paragraph-level** machine translation with
-standard **sentence-level metrics** (BLEU, chrF, chrF++, TER, COMET).
+standard **sentence-level metrics**. The default system score is
+**Doc-COMET** (COMET-22 with document context) on automatically aligned
+segments; BLEU, chrF, TER and plain COMET are reported as complementary
+metrics.
 
 MT systems that translate whole paragraphs or documents do not preserve the
 sentence segmentation of the reference: they merge, split, drop or add
@@ -10,9 +13,10 @@ sentences. `docmt-eval` therefore
 1. splits the system output into sentences,
 2. aligns those sentences monotonically to the reference sentences
    (allowing 1-1, 1-0, 0-1, 2-1, 1-2, 2-2, 3-1, 1-3 links), and
-3. scores the aligned segments with the usual metrics
-   ([sacrebleu](https://github.com/mjpost/sacrebleu) for BLEU/chrF/TER,
-   [COMET](https://github.com/Unbabel/COMET) optionally).
+3. scores the aligned segments: Doc-COMET as the system score
+   ([COMET](https://github.com/Unbabel/COMET) with the preceding aligned
+   segments as context, Vernikos et al. 2022), plus BLEU/chrF/TER from
+   [sacrebleu](https://github.com/mjpost/sacrebleu).
 
 The alignment will not be perfect, but it is accurate enough for this
 intermediate step: system output and reference are in the same language, so
@@ -22,21 +26,27 @@ words between neighbouring segments.
 ## Installation
 
 ```bash
-pip install docmt-eval            # BLEU, chrF, chrF++, TER
-pip install "docmt-eval[comet]"   # + COMET (pulls in PyTorch)
+pip install "docmt-eval[comet]"   # recommended: Doc-COMET and COMET (pulls in PyTorch)
+pip install docmt-eval            # BLEU, chrF, chrF++, TER only
 pip install "docmt-eval[pysbd]"   # + pySBD sentence splitter
 ```
 
 ## Command line
 
 ```bash
-# Reference: one sentence per line, documents separated by blank lines.
-# System output: one paragraph (or whole document) per line, same documents.
+# Reference and source: one sentence per line, documents separated by blank
+# lines. System output: one paragraph (or whole document) per line.
+# Default metrics: doc-comet (system score), bleu, chrf, ter. -l sets the
+# target language (BLEU tokenizer, see "BLEU tokenization" below).
+docmt-eval -s system.txt -r ref.txt --src source.txt -l de
+
+# Without a source (or without the comet extra) Doc-COMET is skipped with a
+# note, and only the string metrics are computed
 docmt-eval -s system.txt -r ref.txt
 
-# Two references, COMET (needs the source), language-aware BLEU tokenisation
+# Choose metrics explicitly, e.g. Doc-COMET and plain COMET, two references
 docmt-eval -s system.txt -r ref_a.txt -r ref_b.txt --src source.txt \
-           -l de -m bleu chrf ter comet
+           -l de -m doc-comet comet chrf
 
 # Paragraph-level: line i of the output is the translation of paragraph i;
 # the reference has the same paragraphs, one per line, and is split too.
@@ -48,14 +58,39 @@ docmt-eval -s system.txt -r ref.txt --align-only > aligned.tsv
 docmt-eval -s system.txt -r ref.txt -o aligned.jsonl --json
 ```
 
-Output:
+Output (the first line is the system score, Doc-COMET; the other metrics
+are complementary):
 
 ```
-bleu       34.12   nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0
-chrf       61.03   nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0
-ter        52.70   nrefs:1|case:lc|tok:tercom|norm:no|punct:yes|asian:no|version:2.6.0
+doc-comet    0.8412
+bleu          34.12
+chrf          61.03
+ter           52.70
+aligned 812 segments from 12 documents (861 hyp / 830 ref sentences)
+```
+
+With `-v/--verbose` the output also shows each metric's signature
+(sacrebleu settings, COMET model and Doc-COMET options), marks the system
+score, reports the use of the COMET score cache and the alignment shapes:
+
+```
+doc-comet*   0.8412   model:Unbabel/wmt22-comet-da|context:2|mt-context:ref|nrefs:1|avg-over-refs|weighting:ref
+bleu          34.12   nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0
+chrf          61.03   nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0
+ter           52.70   nrefs:1|case:lc|tok:tercom|norm:no|punct:yes|asian:no|version:2.6.0
+* system score (doc-comet); the other metrics are complementary
+COMET cache: doc-comet 812 cached, 0 scored  [~/.cache/docmt-eval/comet-scores.sqlite]
 aligned 812 segments from 12 documents (861 hyp / 830 ref sentences); shapes: {'1-1': 771, '2-1': 22, ...}
 ```
+
+Without `--verbose`, the progress bars and log messages of the model
+download (huggingface_hub), transformers and PyTorch Lightning ("Fetching 5
+files", "Encoder model frozen.", "GPU available ...") are suppressed; notes,
+such as why Doc-COMET was skipped, and errors are always shown. Report
+signatures (`-v` or `--json`) when publishing scores.
+
+With `--json`, the result starts with `"system_score": {"metric":
+"doc-comet", "score": ...}`.
 
 ### Input formats
 
@@ -147,11 +182,74 @@ small (mean correlations change by about .01): these metrics pool n-gram
 statistics, and larger chunks only move them towards the whole-document
 score, which is as good or better for them.
 
+### System score: Doc-COMET
+
+`doc-comet` scores every aligned segment with COMET-22, but gives the model
+the preceding aligned segments of the same document as context (Doc-COMET,
+Vernikos et al. 2022, "Embarrassingly Easy Document-Level MT Metrics"). As
+in the authors' implementation:
+
+* the source segment gets the preceding *source* segments as context, and
+  both the hypothesis and the reference get the preceding *reference*
+  segments;
+* context and segment are joined with the tokenizer's separator (`</s>`),
+  and COMET's context mode (`model.enable_context()`, part of
+  unbabel-comet) restricts the pooled embedding to the segment itself, so
+  the context only informs the encoding;
+* context is dropped from the left when context plus segment would exceed
+  500 XLM-R tokens on a side, and never crosses a document boundary.
+
+| option (Python argument) | default | |
+| --- | --- | --- |
+| `--doc-comet-context` (`doc_comet_context`) | `2` | number of preceding aligned segments used as context |
+| `--doc-comet-mt-context` (`doc_comet_mt_context`) | `ref` | context of the hypothesis: preceding reference segments (`ref`), its own preceding output (`hyp`) or none (`none`) |
+
+Doc-COMET needs the source (`--src`), the `comet` extra and a COMET model
+with average pooling (COMET-22 `Unbabel/wmt22-comet-da`, the default,
+qualifies). It uses the same model, weighting (`--comet-weighting`) and
+multi-reference averaging as `comet`; if both are requested the model is
+loaded once. It is the default because it ranked systems best in the
+meta-evaluation (see [Validation](#validation-against-human-judgements));
+plain aligned `comet` remains better for document-level scores and for
+detecting omitted sentences, and is worth adding with `-m doc-comet comet`
+when those matter.
+
+### BLEU tokenization
+
+BLEU is computed by sacrebleu, and docmt-eval uses sacrebleu's tokenizers
+unchanged. Unless `--tokenize` is given, the tokenizer follows the target
+language passed with `-l/--lang`:
+
+| `--lang` | tokenizer | |
+| --- | --- | --- |
+| `zh` | `zh` | Chinese characters are split into single characters |
+| `ja` | `ja-mecab` | MeCab word segmentation (needs `pip install "sacrebleu[ja]"`) |
+| `ko` | `ko-mecab` | MeCab word segmentation (needs `pip install "sacrebleu[ko]"`) |
+| any other language, or no `--lang` | `13a` | the tokenization of mteval-v13a.pl, the original BLEU script: punctuation is split off, no language-specific rules |
+
+So there is no tokenization per language beyond this: apart from Chinese,
+Japanese and Korean, every language gets the same language-independent
+`13a` tokenization, as in the WMT standard setup and the original
+`mteval` scorer.
+
+Any other sacrebleu tokenizer can be chosen with `--tokenize` (Python:
+`bleu_tokenize=`), which overrides the language default:
+
+* **spBLEU**: `--tokenize flores200` (or `flores101`) applies the
+  SentencePiece model of FLORES-200 (FLORES-101), which works for any
+  language without a language-specific tokenizer. sacrebleu downloads the
+  SentencePiece model on first use. `spBLEU-1K` is also available.
+* `intl` (Unicode-aware punctuation splitting), `char` (characters) and
+  `none` (input taken as already tokenized).
+
+The tokenizer is recorded in the BLEU signature (`tok:13a`,
+`tok:flores200`, ...). chrF and TER do not use these tokenizers.
+
 ### COMET aggregation
 
-COMET scores each aligned segment; the corpus score is a weighted mean of
-the segment scores, selected with `--comet-weighting` (Python:
-`comet_weighting=`):
+COMET and Doc-COMET score each aligned segment; the corpus score is a
+weighted mean of the segment scores, selected with `--comet-weighting`
+(Python: `comet_weighting=`):
 
 | value | weight of a segment |
 | --- | --- |
@@ -170,6 +268,71 @@ correlation and omission detection over the plain mean. Segment-level scores
 (`...|weighting:ref`), and for weighted runs the plain mean is reported as
 `unweighted`.
 
+### COMET score cache and shared packs
+
+COMET is expensive but deterministic, so COMET and Doc-COMET segment scores
+are cached in a local SQLite file and only inputs that are not cached are
+sent to the model. Re-running an evaluation, adding a system or a document,
+or switching between `comet` and `doc-comet` only scores what is new; a
+fully cached run does not load the model at all (Doc-COMET builds its
+context with the model's tokenizer only, read from the checkpoint's `hparams.yaml`).
+
+* **Key:** SHA-256 of the model name, whether Doc-COMET's context pooling
+  is on, and the exact `src`, `mt` and `ref` strings given to the model (for
+  Doc-COMET including the context). Any change to a segment, its context or
+  the model is a cache miss. Batch size, GPU and weighting do not affect the
+  key (weighting is applied after scoring). The unbabel-comet version is
+  deliberately not part of the key, so that packs stay valid across COMET
+  releases; scores computed on different hardware can differ in the last
+  decimals.
+* **Location:** `--comet-cache FILE` (Python: `comet_cache="FILE"`), else
+  the environment variable `DOCMT_EVAL_CACHE`, else
+  `$XDG_CACHE_HOME/docmt-eval/comet-scores.sqlite` (by default
+  `~/.cache/docmt-eval/comet-scores.sqlite`). The directory is created if
+  needed.
+* **Off:** `--no-comet-cache` (Python: `comet_cache=False`) switches off the
+  local cache and the packs.
+* **Reporting:** with `-v`, the text output includes a line such as
+  `COMET cache: doc-comet 8 cached (8 from packs), 0 scored; comet 8 cached,
+  0 scored  [~/.cache/docmt-eval/comet-scores.sqlite]`. With `--json`, the
+  COMET results include `cache_hits` (segments answered from the cache or
+  a pack), `cache_pack_hits` (from a pack) and `cache_scored` (distinct
+  inputs sent to the model), and `alignment.comet_cache` names the file.
+* **Clearing:** delete the file (and its `-wal`/`-shm` companions).
+  Concurrent runs on one machine can share the file; SQLite locking is not
+  reliable on network file systems (e.g. cluster scratch), so there give
+  each job its own `--comet-cache` file on local disk.
+
+**Shared packs.** Scores for standard benchmarks can be shared as
+read-only *packs*: SQLite files with the same hashed keys and scores (no
+text, so no test data is redistributed). Installed packs are consulted after
+the local cache; scores found in a pack are not copied into the local cache.
+A pack only helps for exactly the same inputs, i.e. the same system outputs,
+references and sources, scored with the same alignment and Doc-COMET
+settings (e.g. published WMT submissions with the default options).
+
+```bash
+# use a published pack (GitHub release asset, Allas object, any URL)
+docmt-eval cache download https://github.com/Helsinki-NLP/docmt-eval/releases/download/<tag>/<pack>.sqlite
+docmt-eval cache install wmt25-comet22.sqlite --sha256 <checksum>   # a file you already have
+docmt-eval cache list                                               # local cache and installed packs
+docmt-eval cache remove wmt25-comet22
+
+# make a pack: run the evaluations, then pack the cache they filled
+docmt-eval -s sys1.txt -r ref.txt --src src.txt --comet-cache wmt25.sqlite
+docmt-eval cache pack wmt25-comet22.sqlite wmt25.sqlite --description "WMT25 general, COMET-22"
+# -> wmt25-comet22.sqlite and wmt25-comet22.sqlite.sha256; upload both
+```
+
+`download` checks the file against `--sha256`, or against `<url>.sha256`
+if that exists, and refuses files that are not docmt-eval packs of the
+supported format. Packs live in `$DOCMT_EVAL_PACKS`, or in `packs/` next to
+the default local cache (`--packs-dir` overrides it for the `cache`
+commands). `cache pack` without source files packs the default local
+cache; several source files are merged. In Python, see
+`docmt_eval.cache` (`build_pack`, `download_pack`, `install_pack`,
+`ScoreCache(path, packs=[...])`).
+
 ## Python API
 
 ```python
@@ -177,20 +340,25 @@ from docmt_eval import evaluate, evaluate_document
 
 # one document: raw output text vs. reference sentences
 res = evaluate_document(
-    "The cat sat on the mat and it was happy. Then it slept.",
-    ["The cat sat on the mat.", "It was happy.", "Afterwards it slept."],
+    "Die Katze saß auf der Matte und war glücklich. Dann schlief sie.",
+    ["Die Katze saß auf der Matte.", "Sie war glücklich.", "Danach schlief sie."],
+    src=["The cat sat on the mat.", "It was happy.", "Then it slept."],
 )
-print(res)            # summary
-res["chrf"]           # corpus-level score
+print(res)            # summary; res.format(verbose=True) adds signatures and cache use
+res.system_score      # Doc-COMET (default metrics: doc-comet, bleu, chrf, ter)
+res.primary           # "doc-comet"
+res["chrf"]           # any computed metric
 for seg in res.segments:
     print(seg.shape, seg.hyp, "|||", seg.refs[0])
 
-# a corpus with two references and COMET
+# a corpus with two references; metrics=None (default) gives Doc-COMET +
+# BLEU/chrF/TER, or only BLEU/chrF/TER with a warning if src_docs is missing
 res = evaluate(
     hyp_docs,                      # [doc1, doc2, ...]; str or list of paragraphs
     [ref_a_docs, ref_b_docs],      # one list of documents per reference
-    src_docs,                      # optional; required for COMET
-    metrics=["bleu", "chrf", "comet"],
+    src_docs,                      # required for doc-comet and comet
+    metrics=["doc-comet", "comet", "chrf"],
+    doc_comet_context=2,
     lang="de",
     method="combined",             # any AlignConfig field can be passed
 )
@@ -321,6 +489,17 @@ en-cs). System-level differences are mostly within ±.02.
   declines with chunk size (.924 for sentences to .894 at T = 448). Not
   merging across the output's own line breaks did not help on WMT25. On the
   short WMT24 documents gold paragraphs remain best at document level.
+* **Document context (Doc-COMET):** giving every aligned segment the two
+  preceding aligned segments as context (`doc-comet`, reference context for
+  the hypothesis) gives the best system-level correlation on WMT25: mean
+  Pearson .657 over 8 pairs against .607 for plain aligned COMET, .509 gold
+  and .523 unsplit (best of all tested conditions in 6 of 8 pairs, e.g. en-cs .707 vs .604, en-uk
+  .718 vs .643); on WMT24 all conditions stay at about .96. Giving the
+  hypothesis its own preceding output as context instead gives .625, no
+  hypothesis context .554. Plain aligned COMET stays better at document
+  level (.324 vs .299 on WMT25) and for omission detection (.924 vs .871),
+  hence `doc-comet` is the default system score and `comet` a complementary
+  metric.
 * **Truncation:** COMET truncates inputs at 512 tokens, yet on documents
   longer than that, scoring the whole document was not systematically worse
   than scoring paragraphs; truncation does not explain the differences.

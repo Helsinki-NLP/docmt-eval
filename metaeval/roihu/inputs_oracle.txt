@@ -1,0 +1,11 @@
+comet_inputs_oracle/wmt24.en-de.oracle.triples.jsonl.gz
+comet_inputs_oracle/wmt24.en-es.oracle.triples.jsonl.gz
+comet_inputs_oracle/wmt24.ja-zh.oracle.triples.jsonl.gz
+comet_inputs_oracle/wmt25.cs-de_DE.oracle.triples.jsonl.gz
+comet_inputs_oracle/wmt25.cs-uk_UA.oracle.triples.jsonl.gz
+comet_inputs_oracle/wmt25.en-cs_CZ.oracle.triples.jsonl.gz
+comet_inputs_oracle/wmt25.en-ja_JP.oracle.triples.jsonl.gz
+comet_inputs_oracle/wmt25.en-ko_KR.oracle.triples.jsonl.gz
+comet_inputs_oracle/wmt25.en-ru_RU.oracle.triples.jsonl.gz
+comet_inputs_oracle/wmt25.en-uk_UA.oracle.triples.jsonl.gz
+comet_inputs_oracle/wmt25.ja-zh_CN.oracle.triples.jsonl.gz
