@@ -1,0 +1,13 @@
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+# local backups and archives
+backup-*/
+*.before-*
+*.tar.gz
+.claude/

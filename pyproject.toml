@@ -39,8 +39,8 @@ Issues = "https://github.com/Helsinki-NLP/docmt-eval/issues"
 packages = ["src/docmt_eval"]
 
 [tool.hatch.build.targets.sdist]
-# the meta-evaluation (metaeval/) lives in the repository only
-exclude = ["/metaeval", "/.claude", "/dist"]
+# the meta-evaluation (metaeval/) and the paper (paper/) live in the repository only
+exclude = ["/metaeval", "/paper", "/.claude", "/dist"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
