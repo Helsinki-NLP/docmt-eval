@@ -85,7 +85,7 @@ def test_comet(fake_comet):
     src = [["Der Ausschuss tagte am Dienstag.", "Die Kosten besorgten die Mitglieder.", "Die Abstimmung wurde verschoben."],
            ["Es regnete den ganzen Tag.", "Niemand ging hinaus.", "Die Straßen waren leer."]]
     res = evaluate(HYP_DOCS, [REF_DOCS, REF_DOCS], src, metrics=["comet"], segment_level=True,
-                   comet_cache=False)
+                   comet_cache=False, comet_weighting="ref")
     assert len(fake_comet) == 2  # one pass per reference
     first = fake_comet[0][0]
     assert first["src"] == src[0][0] and first["ref"] == REF_DOCS[0][0]
@@ -142,10 +142,12 @@ def test_comet_weighting(length_comet, weight):
     assert seg == [1.0 if len(s.refs[0]) > 20 else 0.0 for s in res.segments]
 
 
-def test_comet_weighting_default_is_ref(length_comet):
+def test_comet_weighting_default_is_none(length_comet):
     res = evaluate(HYP_DOCS, [REF_DOCS], SRC_DOCS, metrics=["comet"])
-    assert res["comet"] == pytest.approx(_expected(res, "ref"))
-    assert res["comet"] != pytest.approx(res.scores["comet"].extra["unweighted"])
+    assert res["comet"] == pytest.approx(_expected(res, "none"))
+    assert res["comet"] != pytest.approx(_expected(res, "ref"))
+    assert "weighting:none" in res.scores["comet"].signature
+    assert "unweighted" not in res.scores["comet"].extra
 
 
 def test_segment_weights():
@@ -163,7 +165,8 @@ def test_segment_weights():
 
 def test_comet_weighting_multi_ref_uses_pivot(length_comet):
     short = [["x."] * len(d) for d in REF_DOCS]  # even merged segments score 0
-    res = evaluate(HYP_DOCS, [REF_DOCS, short], SRC_DOCS, metrics=["comet"])
+    res = evaluate(HYP_DOCS, [REF_DOCS, short], SRC_DOCS, metrics=["comet"],
+                   comet_weighting="ref")
     r = res.scores["comet"]
     assert r.extra["ref2"] == 0.0
     assert r.extra["ref1"] == pytest.approx(_expected(res, "ref"))
@@ -176,7 +179,7 @@ def test_cli_comet_weighting(tmp_path, capsys, length_comet):
     src = _write(tmp_path, "src.txt", "\n\n".join("\n".join(d) for d in SRC_DOCS) + "\n")
     from docmt_eval.cli import build_parser
 
-    assert build_parser().parse_args(["-s", hyp, "-r", ref]).comet_weighting == "ref"
+    assert build_parser().parse_args(["-s", hyp, "-r", ref]).comet_weighting == "none"
     with pytest.raises(SystemExit):
         build_parser().parse_args(["-s", hyp, "-r", ref, "--comet-weighting", "words"])
     for w in ("ref", "none"):

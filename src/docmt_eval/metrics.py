@@ -46,7 +46,7 @@ DOC_COMET_MAX_TOKENS = 500
 #: hypothesis ("hyp"), of both ("mean"), or not at all ("none", COMET's own
 #: system score). See the README, "COMET aggregation".
 COMET_WEIGHTS = ("ref", "mean", "hyp", "none")
-DEFAULT_COMET_WEIGHT = "ref"
+DEFAULT_COMET_WEIGHT = "none"
 
 
 def _segment_weights(hyps: Sequence[str], refs: Sequence[str], weight: str) -> List[float]:
@@ -469,9 +469,9 @@ def compute_metrics(
         from ``lang``.
     :param lang: target language code (used to choose BLEU's tokenizer).
     :param segment_level: also return per-segment scores.
-    :param comet_weighting: how COMET segment scores are averaged: ``"ref"``
-        (default; weighted by reference length in characters), ``"mean"``,
-        ``"hyp"`` or ``"none"`` (plain mean, COMET's own system score).
+    :param comet_weighting: how COMET segment scores are averaged: ``"none"``
+        (default; plain mean, COMET's own system score), ``"ref"`` (weighted by
+        reference length in characters), ``"mean"`` or ``"hyp"``.
         Applies to ``comet`` and ``doc-comet``.
     :param doc_comet_context: number of preceding aligned segments (within
         the same document) used as context by ``doc-comet``.

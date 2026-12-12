@@ -1,0 +1,37 @@
+Official WMT25 metrics vs our COMET conditions (official_metrics.py), 2026-12-11
+Same systems, documents and statistics as our tables (sys Pearson over systems, doc Pearson over
+all (system, doc) pairs). Official metrics: per-paragraph scores from mt-metrics-eval averaged per
+doc / per system. wmt25.esa-merged.txt uses our human scores, wmt25.official-gold.txt the
+mt-metrics-eval standard gold (esa-human1 for the ESA pairs).
+Check: official COMET22 paragraph scores = our "gold" COMET-22 (corr .998 en-ko, .993 en-ru,
+.961 cs-de; differences only for long multi-line paragraphs).
+
+System Pearson, mean of 8 WMT25 pairs (esa-merged / official gold):
+  LLM judges   TASER-No-Ref .889/.825, GEMBA-v2 .845/.783, mr7_2_1 .836/.774, Q_Relative-MQM .788/.740
+  ours         doccomet2 unweighted .726/.683 (rank 5 of 26), ref-weighted .657/.610
+               combined@nl unweighted .677/.636, ref-weighted .607/.562
+  baselines    YiSi-1 .697, chrF .694/.662, BLEU .646, COMET22 .494/.448
+  others       MetricX-25 .618/.560, rankedCOMET .516, SEGALE-QE .399, COMETKiwi22 .021
+Document Pearson: GEMBA-v2 .405, MetricX-25 .374, mr7_2_1 .355, Q_Relative-MQM .347, then ours
+  (unsplit .326, combined@nl .324, gold .317-.309, doccomet2 .299 ref-weighted / .270 unweighted),
+  COMET22 .297, chrF .230.
+- Doc-COMET on aligned segments is the best non-LLM metric at system level, ahead of MetricX-25
+  and far ahead of the official COMET22 baseline (+.23 on the same model). The gain is mostly the
+  alignment: c@nl alone is +.18 over COMET22. en-ja: COMET22 .016 -> c@nl .546 -> doc2 .599.
+- LLM judges are clearly better (.84-.89). At document level our COMET variants are mid-table,
+  above COMET22 and the surface metrics, below the LLM judges and MetricX-25.
+
+en-ru (18 systems, 52 docs, 200 paragraphs, ESA):
+- Every reference-based or QE neural metric is poor at system level: COMET22 .19, chrF .26,
+  MetricX-25 .46, COMETKiwi22 -.14; only the LLM judges work (TASER .88, GEMBA .83).
+- Not a pipeline problem: no omissions or empty segments (<1 %), all outputs ~98 % Cyrillic, length
+  ratios 0.89-1.06, segments per reference sentence 0.77-0.82 for all systems; our gold = official
+  COMET22 (corr .993).
+- The systems are very close for COMET (0.789-0.840) while ESA spreads 56-83. Systems ranked low by
+  humans but high by COMET: Yolu, Laniqo, GemTrans, UvA-MT.
+- Human scores are noisy: esa-human1 vs esa-human2 system Pearson .694 (Algharb 65.8 vs 80.9,
+  RuZh 46.5 vs 69.4).
+- By domain: speech (36 one-paragraph docs) and social are the hardest for COMET (COMET22 .22 / .04,
+  ours doc2 .11 / -.02), news is fine (COMET22 .52, ours doc2 .61); GEMBA .70-.87 in all domains.
+- Leave-one-out does not rescue COMET (max .34). So en-ru reflects a limitation of COMET-type
+  metrics on these systems and annotations, not of docmt-eval.

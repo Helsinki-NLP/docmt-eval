@@ -114,9 +114,10 @@ def build_parser() -> argparse.ArgumentParser:
                     help="do not read or write the COMET score cache or use installed packs "
                     "(manage both with 'docmt-eval cache --help')")
     me.add_argument("--comet-weighting", choices=COMET_WEIGHTS, default=DEFAULT_COMET_WEIGHT,
-                    help="average COMET segment scores weighted by the character length "
-                    "of the reference (default), the mean of hypothesis and reference, "
-                    "the hypothesis, or unweighted (none)")
+                    help="average COMET segment scores unweighted (none, default) or "
+                    "weighted by the character length of the reference (ref), the mean "
+                    "of hypothesis and reference (mean), or the hypothesis (hyp); ref "
+                    "weighting gives better document-level scores and omission detection")
 
     out = p.add_argument_group("output")
     out.add_argument("--json", action="store_true", help="print results as JSON")

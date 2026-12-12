@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "docmt-eval"
-version = "0.3.0"
+version = "0.4.0"
 description = "Evaluate document- and paragraph-level machine translation with sentence-level metrics (BLEU, chrF, TER, COMET) after automatic sentence alignment"
 readme = "README.md"
 license = "MIT"

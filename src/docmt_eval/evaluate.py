@@ -165,8 +165,9 @@ def evaluate(
     :param comet_cache: SQLite cache of COMET/Doc-COMET segment scores:
         ``None`` (default file, see :mod:`docmt_eval.cache`), a path, or
         ``False`` to switch caching off.
-    :param comet_weighting: averaging of COMET segment scores: ``"ref"`` (default,
-        weighted by reference length), ``"mean"``, ``"hyp"`` or ``"none"``.
+    :param comet_weighting: averaging of COMET segment scores: ``"none"``
+        (default, plain mean), ``"ref"`` (weighted by reference length),
+        ``"mean"`` or ``"hyp"``.
     :param merge_tokens: if set, merge consecutive aligned segments of a
         document while the longest side stays within this many tokens (see
         :func:`docmt_eval.merge.merge_segments`); default: no merging.

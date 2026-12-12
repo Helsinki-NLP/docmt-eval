@@ -74,7 +74,7 @@ With `-v/--verbose` the output also shows each metric's signature
 score, reports the use of the COMET score cache and the alignment shapes:
 
 ```
-doc-comet*   0.8412   model:Unbabel/wmt22-comet-da|context:2|mt-context:ref|nrefs:1|avg-over-refs|weighting:ref
+doc-comet*   0.8412   model:Unbabel/wmt22-comet-da|context:2|mt-context:ref|nrefs:1|avg-over-refs|weighting:none
 bleu          34.12   nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0
 chrf          61.03   nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0
 ter           52.70   nrefs:1|case:lc|tok:tercom|norm:no|punct:yes|asian:no|version:2.6.0
@@ -206,13 +206,14 @@ in the authors' implementation:
 
 Doc-COMET needs the source (`--src`), the `comet` extra and a COMET model
 with average pooling (COMET-22 `Unbabel/wmt22-comet-da`, the default,
-qualifies). It uses the same model, weighting (`--comet-weighting`) and
-multi-reference averaging as `comet`; if both are requested the model is
-loaded once. It is the default because it ranked systems best in the
-meta-evaluation (see [Validation](#validation-against-human-judgements));
-plain aligned `comet` remains better for document-level scores and for
-detecting omitted sentences, and is worth adding with `-m doc-comet comet`
-when those matter.
+qualifies). It uses the same model, weighting (`--comet-weighting`, by
+default the plain mean of segment scores) and multi-reference averaging as
+`comet`; if both are requested the model is loaded once. It is the default
+because it ranked systems best in the meta-evaluation (see
+[Validation](#validation-against-human-judgements)); plain aligned `comet`,
+ideally with `--comet-weighting ref`, remains better for document-level
+scores and for detecting omitted sentences, and is worth adding with
+`-m doc-comet comet` when those matter.
 
 ### BLEU tokenization
 
@@ -253,20 +254,24 @@ weighted mean of the segment scores, selected with `--comet-weighting`
 
 | value | weight of a segment |
 | --- | --- |
-| `ref` (default) | character length of the (pivot) reference |
+| `none` (default) | 1 (plain mean, COMET's own system score) |
+| `ref` | character length of the (pivot) reference |
 | `mean` | mean of the character lengths of reference and hypothesis |
 | `hyp` | character length of the hypothesis |
-| `none` | 1 (plain mean, COMET's own system score) |
 
-Every weight is at least 1, so segments with an empty side (omitted or
-inserted sentences) still count. Length weighting stops a long reference
-sentence that the system merged or dropped from counting as much as a short
-one, and makes the score less dependent on how finely a document happens to
-be segmented. In the meta-evaluation below it improved document-level
-correlation and omission detection over the plain mean. Segment-level scores
-(`-o out.jsonl`) are not affected. The signature records the weighting
-(`...|weighting:ref`), and for weighted runs the plain mean is reported as
-`unweighted`.
+The plain mean is the default because it gave the best system-level
+correlation with human judgements in the meta-evaluation below (WMT25 mean
+Pearson .726 for `doc-comet`, against .657 with `ref` weighting). Length
+weighting (`ref`) is the better choice for document-level scores and for
+detecting omissions: it stops a long reference sentence that the system
+merged or dropped from counting as much as a short one, and makes the score
+less dependent on how finely a document happens to be segmented. In the
+meta-evaluation it improved document-level correlation and omission
+detection over the plain mean. With weighting, every weight is at least 1,
+so segments with an empty side (omitted or inserted sentences) still count.
+Segment-level scores (`-o out.jsonl`) are not affected. The signature
+records the weighting (`...|weighting:none`), and for weighted runs the
+plain mean is reported as `unweighted`.
 
 ### COMET score cache and shared packs
 
@@ -475,8 +480,11 @@ en-cs). System-level differences are mostly within ±.02.
 * **Weighting:** compared to the plain mean, reference-length weighting
   raises the best aligned document-level correlation in 9 of 11 pairs (by
   .01-.06) and omission detection in all 11. It lowers the system-level
-  gains somewhat (e.g. en-ja .71 → .62), because part of the unweighted gain
-  came from documents with many sentences counting more.
+  gains (e.g. en-ja .71 → .62; WMT25 mean for `combined@nl` .677 → .607),
+  because part of the unweighted gain came from documents with many
+  sentences counting more. The plain mean is therefore the default, and
+  `--comet-weighting ref` is recommended for document-level scores and
+  omission detection.
 * **Segment length:** merging aligned segments into chunks of at most T
   XLM-R tokens (`--merge-tokens`) shows a trade-off on WMT25 (means over 8
   pairs, reference-weighted COMET). System-level Pearson falls with chunk
@@ -499,7 +507,10 @@ en-cs). System-level differences are mostly within ±.02.
   hypothesis context .554. Plain aligned COMET stays better at document
   level (.324 vs .299 on WMT25) and for omission detection (.924 vs .871),
   hence `doc-comet` is the default system score and `comet` a complementary
-  metric.
+  metric. With the plain mean (the default) all aligned conditions score
+  higher at system level, and `doc-comet` reaches .726 on WMT25 (`comet`
+  on aligned segments .677, gold .524, unsplit .566), beating gold and
+  unsplit in 7 of 8 pairs.
 * **Truncation:** COMET truncates inputs at 512 tokens, yet on documents
   longer than that, scoring the whole document was not systematically worse
   than scoring paragraphs; truncation does not explain the differences.
