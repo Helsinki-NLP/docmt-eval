@@ -40,12 +40,16 @@ with Sentence Alignment and Sentence-Level Metrics}
 Machine translation systems based on large language models increasingly
 translate whole paragraphs or documents and do not preserve the sentence
 segmentation of the reference. Most established metrics, however, are
-trained or defined on sentence pairs. We present \tool{}, an open-source
+trained or defined on sentence pairs, and their document-level extensions
+such as Doc-COMET still require system output, reference, and source to be
+sentence-parallel, so they cannot be applied to such output directly.
+We present \tool{}, an open-source
 Python package and command-line tool that splits system output into
 sentences, aligns it monotonically to the reference with a fast
 dynamic-programming aligner, and scores the aligned segments with
-BLEU, chrF, TER, COMET, and DocAlign-COMET, a variant of Doc-COMET that
-uses the preceding aligned segments as context, as the default system
+BLEU, chrF, TER, COMET, and DocAlign-COMET, which makes Doc-COMET
+applicable to unaligned output by scoring aligned segments with the
+preceding aligned segments as context; DocAlign-COMET is the default system
 score. The tool supports multiple references, maps the source onto the
 aligned segments, keeps paragraph breaks as alignment anchors, and caches
 COMET scores in a local database that can be shared as score packs. A
@@ -77,23 +81,31 @@ are trained on sentence-level human judgements and truncate their input at
 512 tokens.
 
 A system that translates a paragraph freely merges, splits, drops, and adds
-sentences, so there is no sentence-parallel structure to score. Common
-workarounds are to score the whole document as a single segment (losing
+sentences, so there is no sentence-parallel structure to score. This also
+rules out context-aware extensions of sentence-level metrics such as
+Doc-COMET \citep{vernikos-etal-2022-embarrassingly} and SLIDE
+\citep{raunak-etal-2024-slide}: they add context to sentence-level
+scoring, but expect the $i$-th hypothesis sentence to translate the $i$-th
+source and reference sentence. Common workarounds are to score the whole document as a single segment (losing
 the benefits of segment-level scoring and running into length limits of
 neural metrics), to force systems to keep a line-by-line format, or to
 re-segment the output with ad-hoc scripts that are rarely published. We
 present \tool{}, a tool that makes this step reproducible: it aligns the
-system output to the reference sentences and then applies standard metrics
-to the aligned segments. Its main features are:
+system output to the reference sentences, maps the source onto the
+aligned segments, and then applies standard and context-aware metrics to
+them. The alignment layer is the main contribution: it turns
+sentence-level and sentence-parallel metrics into metrics for free
+document-level output without changing the metrics themselves. Its main
+features are:
 
 \begin{itemize}\setlength\itemsep{0pt}
 \item sentence splitting and monotonic many-to-many alignment of output
   to reference (length-based, lexical, or combined), with paragraph line
   breaks as anchors;
 \item BLEU, chrF/chrF++, and TER through sacrebleu, COMET, and
-  DocAlign-COMET, our adaptation of Doc-COMET
-  \citep{vernikos-etal-2022-embarrassingly} to aligned segments with
-  aligned context, as the default system score;
+  DocAlign-COMET, which applies Doc-COMET to aligned segments with
+  aligned context and thus to output that Doc-COMET itself cannot
+  score, as the default system score;
 \item multiple references, source mapping, plain-text and JSONL input;
 \item a persistent COMET score cache and shareable score packs;
 \item a command-line interface, a Python API, and metric signatures for
@@ -143,7 +155,10 @@ paragraph anchoring, and score caching.
 with preceding context sentences while pooling only over the current
 sentence; SLIDE \citep{raunak-etal-2024-slide} scores sliding windows of
 sentences with a reference-free COMET model. Both assume
-sentence-parallel input, which \tool{} supplies through alignment.
+sentence-parallel input: they are defined over equally long lists of
+source, hypothesis, and reference sentences, and once a system merges,
+splits, or drops sentences, the $i$-th sentences no longer correspond.
+\tool{} supplies this structure through alignment.
 BlonDe \citep{jiang-etal-2022-blonde} targets discourse phenomena with
 categorised n-gram matching, and MetaDocEval
 \citep{dahan-etal-2026-metadoceval} provides contrastive tests for
@@ -163,27 +178,12 @@ mt-metrics-eval toolkit \citep{mt-metrics-eval}.
 \section{The \tool{} Toolkit}
 \label{sec:tool}
 
-Figure~\ref{fig:pipeline} summarises the pipeline: input documents are
+\tool{} works in three steps: input documents are
 read and split into sentences (\S\ref{sec:input}), the output is aligned to
 the (pivot) reference and the other texts are mapped onto the same
 segments (\S\ref{sec:align}), and the aligned segments are scored
 (\S\ref{sec:metrics}).
 
-\begin{figure}[t]
-\centering
-\small
-\fbox{\parbox{0.95\columnwidth}{\centering
-system output (paragraphs / documents) \\
-$\downarrow$ sentence splitting, line breaks as boundaries \\
-$\downarrow$ monotonic DP alignment to reference 1 (pivot) \\
-$\downarrow$ references 2..$n$ aligned to pivot; segmentations merged \\
-$\downarrow$ source mapped (parallel or length-based) \\
-aligned segments $(\mathit{src}, \mathit{hyp}, \mathit{ref}_1..\mathit{ref}_n)$ \\
-$\downarrow$ BLEU / chrF / TER (sacrebleu) \quad COMET / DocAlign-COMET (+cache) \\
-system score, document scores, segment scores, signatures}}
-\caption{The \tool{} pipeline.}
-\label{fig:pipeline}
-\end{figure}
 
 \subsection{Input and sentence splitting}
 \label{sec:input}
@@ -280,10 +280,17 @@ merged weighs more than a short one and the score depends less on how
 finely a document happens to be segmented; this gives better
 document-level scores and omission detection.
 
-\paragraph{DocAlign-COMET (default system score).} We adapt Doc-COMET
-\citep{vernikos-etal-2022-embarrassingly}, which was defined for
-sentence-parallel input, to aligned segments and call the result
-DocAlign-COMET (metric \texttt{doc-comet} in the package). Each aligned segment is scored
+\paragraph{DocAlign-COMET (default system score).} Doc-COMET
+\citep{vernikos-etal-2022-embarrassingly} scores sentence $i$ of a
+sentence-parallel document with its two preceding source and reference
+sentences as context and averages the sentence scores. Its scoring is kept
+unchanged here; what \tool{} changes is the unit and the context: the
+scored units are aligned segments, which may join several sentences on
+either side or have an empty side, the source is mapped onto them, and
+the context consists of the preceding aligned segments. We call the
+result DocAlign-COMET (metric \texttt{doc-comet} in the package); it
+scores output that Doc-COMET cannot score, and on sentence-parallel
+input with 1-1 alignments it essentially reduces to Doc-COMET. Each aligned segment is scored
 with the $K{=}2$ preceding \emph{aligned} segments of the same document as
 context: the source gets source context, and hypothesis and reference
 get reference context, joined with the separator token; COMET's context
@@ -301,8 +308,7 @@ evaluation, adding systems, or switching between COMET and DocAlign-COMET only
 scores new inputs, and fully cached runs do not load the model. Caches
 can be exported as read-only \emph{packs}, which contain only hashes and
 scores (no text) and can be downloaded with checksum verification
-(\texttt{docmt-eval cache pack|download|install|list}), e.g.\ to share
-scores for public WMT submissions.
+(\texttt{docmt-eval cache pack|download|install|list}).
 
 \subsection{Interfaces}
 
@@ -492,10 +498,7 @@ level (.299), so \tool{} recommends adding \texttt{comet} with
 reference-length weighting for document scores. Merging aligned segments into chunks of about 32--64 XLM-R tokens
 gives the best WMT25 document-level correlation (.335), while system-level
 correlation falls with chunk size (.611, .584, .551, .514, .505 for 32, 64, 128,
-256, 448 tokens); merging is therefore optional and off by default. Scoring
-the whole document, despite truncation at 512 tokens, was not
-systematically worse than scoring paragraphs on documents longer than
-that limit.
+256, 448 tokens); merging is therefore optional and off by default.
 
 \paragraph{Weighting.} Weighting trades system-level correlation against
 document-level correlation and robustness. Compared to the plain mean,
@@ -575,39 +578,27 @@ above COMET22 and the string metrics, below GEMBA-v2 and MetricX-25.
 
 \paragraph{en-ru.} en-ru is poor under all our conditions, but so is every
 non-LLM metric: COMET22 .19, chrF .26, MetricX-25 .46, COMETKiwi22 $-$.14,
-while the LLM judges reach .83--.88. The \tool{} pipeline is not the cause:
-under 1\% empty segments, all outputs 98\% Cyrillic, length ratios of
-0.89--1.06 and the same segments-per-sentence ratio for all systems.
+while the LLM judges reach .83--.88. The alignment is not the cause
+(under 1\% empty segments, similar shapes for all systems).
 Instead, COMET-22 separates the 18 systems only within a narrow band
 (.79--.84) while their ESA scores range from 56 to 83, the two ESA
 annotations agree only at $r{=}.69$ at system level, and the human
 reference itself is ranked 10th of 19 by the annotators, so reference-based
-metrics have little room to agree with them. The failure is
-concentrated in the speech and social domains. Leaving out any single
-system does not help. We therefore report en-ru but treat it as a case
-where COMET-type metrics, not the segmentation, are the limiting factor.
-
-\subsection{Efficiency}
-
-Alignment runs on CPU: segmenting and scoring all 17 WMT24 en-de systems
-(130 documents each) with string metrics under \cnl{} took 36\,s on a
-laptop with four worker processes, and short synthetic test documents align in
-about 22\,ms each. With the score cache, repeated COMET runs only score new
-segments.
+metrics have little room to agree with them; leaving out any single
+system does not help. COMET-type metrics, not the segmentation, are the
+limiting factor here.
 
 % =====================================================================
 \section{Discussion and Conclusion}
 
-\tool{} turns any sentence-level metric into a metric for paragraph- and
-document-level output without requiring systems to preserve sentence
-boundaries. Our meta-evaluation suggests a division of labour that the
+\tool{} makes sentence-level and sentence-parallel metrics such as
+Doc-COMET usable on free document-level output. Our meta-evaluation suggests a division of labour that the
 tool's defaults follow: \dac{} (plain mean of segment scores) to rank
 systems, reference-length-weighted COMET on aligned segments for document scores and
 for detecting omissions, and string metrics as cheap complementary scores
-that are insensitive to segmentation. Next steps are an explicit treatment
-of null links for omissions, reference-free (QE) metrics on source-aligned
-segments, LLM judges on aligned segments, which lead the WMT25 comparison,
-and published score packs for WMT test sets.
+that are insensitive to segmentation. Alignment is cheap (36\,s for 17
+WMT24 en-de systems on a laptop).
+Next: null links for omissions, QE and LLM judges on aligned segments.
 
 \section*{Limitations}
 
